@@ -1,4 +1,4 @@
-﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
+/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
 import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
@@ -106,7 +106,29 @@ export function headerHtml({ lite = false } = {}) {
         <a href="/legal/devoluciones/">${icon('icon-shipping.svg')}<span>Envíos y devoluciones</span></a>
         <a href="/legal/pqr/">${icon('icon-user.svg')}<span>Ayuda</span></a>
       </div>
+      <div class="nav-search">
+        <form class="searchbox" role="search" autocomplete="off" data-search-form>
+          ${icon('icon-search.svg')}
+          <input type="search" name="q" placeholder="Buscar en Olimpica.com" aria-label="Buscar productos" data-search-input>
+          <button class="go" type="submit" aria-label="Buscar">${icon('icon-search.svg')}</button>
+          <div class="suggest" data-suggest></div>
+        </form>
+      </div>
     </div>
+  </nav>
+
+  <button class="locstrip" type="button" data-open-city>
+    ${icon('icon-pin.png')}
+    <span>Estas Viendo Productos Para</span>
+    <b data-city>${escapeHtml(STATE.city)}</b>
+  </button>
+
+  <nav class="tabbar" aria-label="Accesos rápidos">
+    <a class="tab" href="/categoria/?id=900000000"><img src="/assets/img/nav-supermercado.png" alt=""><span>Supermercado</span></a>
+    <a class="tab" href="/categoria/?id=901000000"><img src="/assets/img/nav-medicamentos.png" alt=""><span>Medicamentos</span></a>
+    <a class="tab" href="/categoria/?id=6000000"><img src="/assets/img/nav-electro.png" alt=""><span>Electro</span></a>
+    <a class="tab" href="/categoria/?id=3000000"><img src="/assets/img/nav-hogar.png" alt=""><span>Hogar</span></a>
+    <button class="tab" type="button" data-open-menu><img src="/assets/img/icon-menu.svg" alt=""><span>Ver más</span></button>
   </nav>
 
   <div class="mega" data-mega></div>
@@ -259,54 +281,59 @@ export async function mountShell({ home = false, lite = false } = {}) {
 /* ----------------------------------------------------------------- search */
 
 function wireSearch() {
-  const form = $('[data-search-form]');
-  const input = $('[data-search-input]');
-  const box = $('[data-suggest]');
-  if (!form || !input || !box) return;
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (!q) return;
-    location.href = '/buscar/?q=' + encodeURIComponent(q);
-  });
+  const forms = $$('[data-search-form]');
+  if (!forms.length) return;
 
   let idx = null;
-  const run = debounce(async () => {
-    const q = input.value.trim();
-    if (q.length < 2) {
-      box.dataset.open = '0';
-      box.innerHTML = '';
-      return;
-    }
-    try {
-      if (!idx) idx = await getIndex();
-    } catch {
-      return;
-    }
-    const hits = searchProducts(idx, q, 6);
-    const IMG = 'https://olimpica.vtexassets.com/arquivos/ids/';
-    box.innerHTML = hits.length
-      ? hits
-          .map(
-            (p) => `<a href="/producto/?id=${p.id}">
-              <img src="${IMG}${escapeHtml(p.key)}?width=80&height=80&aspect=true" alt="" loading="lazy">
-              <span class="sn">${escapeHtml(p.name)}</span>
-              <span class="sp">${money(p.price)}</span>
-            </a>`
-          )
-          .join('')
-      : `<div class="empty">No encontramos resultados para “${escapeHtml(q)}”. Intenta con otra palabra.</div>`;
-    box.dataset.open = '1';
-  }, 170);
 
-  input.addEventListener('input', run);
-  input.addEventListener('focus', () => {
-    if (input.value.trim().length >= 2) run();
-  });
-  document.addEventListener('click', (e) => {
-    if (!form.contains(e.target)) box.dataset.open = '0';
-  });
+  for (const form of forms) {
+    const input = $('[data-search-input]', form);
+    const box = $('[data-suggest]', form);
+    if (!input || !box) continue;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      location.href = '/buscar/?q=' + encodeURIComponent(q);
+    });
+
+    const run = debounce(async () => {
+      const q = input.value.trim();
+      if (q.length < 2) {
+        box.dataset.open = '0';
+        box.innerHTML = '';
+        return;
+      }
+      try {
+        if (!idx) idx = await getIndex();
+      } catch {
+        return;
+      }
+      const hits = searchProducts(idx, q, 6);
+      const IMG = 'https://olimpica.vtexassets.com/arquivos/ids/';
+      box.innerHTML = hits.length
+        ? hits
+            .map(
+              (p) => `<a href="/producto/?id=${p.id}">
+                <img src="${IMG}${escapeHtml(p.key)}?width=80&height=80&aspect=true" alt="" loading="lazy">
+                <span class="sn">${escapeHtml(p.name)}</span>
+                <span class="sp">${money(p.price)}</span>
+              </a>`
+            )
+            .join('')
+        : `<div class="empty">No encontramos resultados para “${escapeHtml(q)}”. Intenta con otra palabra.</div>`;
+      box.dataset.open = '1';
+    }, 170);
+
+    input.addEventListener('input', run);
+    input.addEventListener('focus', () => {
+      if (input.value.trim().length >= 2) run();
+    });
+    document.addEventListener('click', (e) => {
+      if (!form.contains(e.target)) box.dataset.open = '0';
+    });
+  }
 }
 
 /* ------------------------------------------------------------------- menu */
@@ -400,19 +427,20 @@ function findIn(nodes, id) {
 
 async function wireMobileMenu() {
   const wrap = $('[data-mobile-menu]');
-  const btn = $('[data-open-menu]');
+  const triggers = $$('[data-open-menu]');
   const panel = $('[data-mobile-panel]');
-  if (!wrap || !btn || !panel) return;
+  if (!wrap || !triggers.length || !panel) return;
 
-  btn.addEventListener('click', async () => {
-    if (!catsCache) {
-      try {
-        catsCache = await loadCats();
-      } catch {
-        catsCache = [];
+  for (const btn of triggers) {
+    btn.addEventListener('click', async () => {
+      if (!catsCache) {
+        try {
+          catsCache = await loadCats();
+        } catch {
+          catsCache = [];
+        }
       }
-    }
-    panel.innerHTML = `
+      panel.innerHTML = `
       <div class="mm-head"><span>Menú</span><button type="button" data-mm-close style="color:#fff;font-size:22px">×</button></div>
       <a class="mm-item" href="/cuenta/ingresar/">Mi cuenta <small>Iniciar sesión</small></a>
       <a class="mm-item" href="/ofertas/">Ofertas Flash <small>Hasta 70% off</small></a>
@@ -421,9 +449,10 @@ async function wireMobileMenu() {
         .map((c) => `<a class="mm-item" href="/categoria/?id=${c.id}">${escapeHtml(c.n)} <small>${c.c}</small></a>`)
         .join('')}
       <a class="mm-item" href="/legal/pqr/">Ayuda <small>PQR</small></a>`;
-    wrap.dataset.open = '1';
-    $('[data-mm-close]', panel).addEventListener('click', () => (wrap.dataset.open = '0'));
-  });
+      wrap.dataset.open = '1';
+      $('[data-mm-close]', panel).addEventListener('click', () => (wrap.dataset.open = '0'));
+    });
+  }
   wrap.addEventListener('click', (e) => {
     if (e.target === wrap) wrap.dataset.open = '0';
   });
