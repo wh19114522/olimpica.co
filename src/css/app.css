@@ -4197,3 +4197,8 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* secciones que se muestran solo cuando hay datos reales */
+[hidden] {
+  display: none !important;
+}

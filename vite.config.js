@@ -1,4 +1,5 @@
 ﻿import { defineConfig } from 'vite';
+import { onRequestGet as reviewsHandler } from './functions/api/reviews.js';
 import { resolve } from 'node:path';
 
 const p = (f) => resolve(process.cwd(), f);
@@ -43,6 +44,17 @@ function apiDevServer() {
         if (url === '/checkout' || url === '/checkout/') req.url = '/checkout.html' + (req.url.split('?')[1] ? '?' + req.url.split('?')[1] : '');
         else if (url.startsWith('/order/')) req.url = '/order/index.html' + (req.url.split('?')[1] ? '?' + req.url.split('?')[1] : '');
         next();
+      });
+      server.middlewares.use('/api/reviews', async (req, res) => {
+        try {
+          const out = await reviewsHandler({ request: new Request(new URL(req.url, 'http://127.0.0.1')) });
+          const body = await out.text();
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          res.end(body);
+        } catch {
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ total: 0, average: 0, stars: null }));
+        }
       });
       server.middlewares.use('/api/cart', (req, res) => {
         const out = json(
@@ -120,5 +132,6 @@ export default defineConfig({
     },
   },
 });
+
 
 
