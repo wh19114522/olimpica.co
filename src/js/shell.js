@@ -1,4 +1,4 @@
-/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
+﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
 import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
@@ -32,9 +32,9 @@ function topbar() {
       <a href="/" aria-label="Olímpica"><img src="/assets/img/brand-olimpica.svg" alt="Olímpica"></a>
       <a href="https://bancoserfinanza.com/" target="_blank" rel="noopener" aria-label="Banco Serfinanza"><img src="/assets/img/brand-serifinanza.svg" alt="Banco Serfinanza"></a>
       <a href="https://viajarolimpica.com/" target="_blank" rel="noopener" aria-label="Viajar Olímpica"><img src="/assets/img/brand-viajes.svg" alt="Viajar Olímpica"></a>
-      <a href="#" class="tall" aria-label="Junior Tienda Oficial"><img src="/assets/img/brand-junior.svg" alt="Junior"></a>
-      <a href="#" aria-label="Droguería La Economía"><img src="/assets/img/brand-la-economia.svg" alt="La Economía"></a>
-      <a href="#" aria-label="Tienda Ísimo"><img src="/assets/img/brand-isimo.svg" alt="Ísimo"></a>
+      <a href="https://www.olimpica.com/junior" target="_blank" rel="noopener" class="tall" aria-label="Junior Tienda Oficial"><img src="/assets/img/brand-junior.svg" alt="Junior"></a>
+      <a href="https://www.droguerialaeconomia.com/" target="_blank" rel="noopener" aria-label="Droguería La Economía"><img src="/assets/img/brand-la-economia.svg" alt="La Economía"></a>
+      <a href="https://tiendasisimo.com/" target="_blank" rel="noopener" aria-label="Tienda Ísimo"><img src="/assets/img/brand-isimo.svg" alt="Ísimo"></a>
     </div>
   </div>`;
 }
@@ -178,8 +178,8 @@ export function footerHtml() {
         <div>
           <h4>Descarga nuestra aplicación</h4>
           <div class="app-badges">
-            <a href="#"><img src="/assets/img/app-google-play.svg" alt="Google Play"></a>
-            <a href="#"><img src="/assets/img/app-apple.svg" alt="App Store"></a>
+            <a href="https://play.google.com/store/search?q=olimpica&c=apps" target="_blank" rel="noopener"><img src="/assets/img/app-google-play.svg" alt="Google Play"></a>
+            <a href="https://apps.apple.com/co/search?term=olimpica" target="_blank" rel="noopener"><img src="/assets/img/app-apple.svg" alt="App Store"></a>
           </div>
         </div>
         <div>
@@ -728,5 +728,6 @@ export function promoDeadline() {
   writeJson(POPUP_KEY, { deadline: d, seen: 0 });
   return d;
 }
+
 
 

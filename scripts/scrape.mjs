@@ -382,7 +382,7 @@ function build(nodes) {
   const SHARDS = 197;
   const shards = Array.from({ length: SHARDS }, () => ({}));
   for (const r of all) {
-    const slim = { ...r, im: r.im.slice(0, 3) };
+    const slim = { ...r };
     delete slim.cl;
     shards[Number(r.i.slice(-4)) % SHARDS][r.i] = slim;
   }
@@ -443,6 +443,7 @@ main().catch((e) => {
   console.error('FATAL', e);
   process.exit(1);
 });
+
 
 
 

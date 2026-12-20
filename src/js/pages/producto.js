@@ -1,4 +1,4 @@
-﻿/* Product detail page. */
+/* Product detail page. */
 import { $, $$, money, escapeHtml, unitPrice, discountPct, ratingFor, starsHtml, mulberry32, hash, qs, readJson, writeJson } from '../util.js';
 import { loadProduct, loadCat } from '../data.js';
 import { imgUrl, imgUrlFit, cardHtml, registerCards, toggleFavorite, favorites } from '../catalog.js';
@@ -48,7 +48,6 @@ function render(p) {
     <div class="gallery">
       <div class="thumbs" data-thumbs>
         ${imgs
-          .slice(0, 5)
           .map(
             (src, i) =>
               `<button type="button" data-thumb="${i}" data-on="${i === 0 ? '1' : '0'}"><img src="${imgUrlFit(src, 160)}" alt="Vista ${i + 1}" loading="lazy"></button>`
