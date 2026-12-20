@@ -82,7 +82,7 @@ if (mode === 'categoria') {
   if (input) input.value = q;
 } else {
   title = 'Ofertas Flash';
-  subtitle = 'Hasta 70% de descuento · envío gratis · entrega el mismo día';
+  subtitle = 'Hasta 70% de descuento · envío gratis en todo el país · entrega el mismo día';
   items = await loadOfertas().catch(() => []);
   setCrumbs([{ name: 'Ofertas' }]);
 }
@@ -216,5 +216,6 @@ if (pageSearch) {
     }
   });
 }
+
 
 

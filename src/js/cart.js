@@ -1,9 +1,8 @@
-/* Cart state: localStorage + a compact `bp_cart` cookie for /api/cart. */
+﻿/* Cart state: localStorage + a compact `bp_cart` cookie for /api/cart. */
 
 const KEY = 'olimpica.cart.v1';
 const COOKIE = 'bp_cart';
-export const FREE_SHIP = 0; // envío gratis siempre
-export const GIFT_AT = 90000; // bono de mercado
+export const FREE_SHIPPING = true; // envío gratis en todo el sitio, sin mínimo ni restricciones
 
 const listeners = new Set();
 
@@ -156,3 +155,4 @@ export function syncBpCart() {
   c.locale = document.documentElement.lang || 'es-CO';
   return c;
 }
+

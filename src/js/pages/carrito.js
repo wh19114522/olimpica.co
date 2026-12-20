@@ -1,6 +1,6 @@
-/* Cart page. */
+﻿/* Cart page. */
 import { $, $$, money, escapeHtml } from '../util.js';
-import { getCart, totals, setQty, removeItem, setDelivery, setCoupon, onChange, GIFT_AT } from '../cart.js';
+import { getCart, totals, setQty, removeItem, setDelivery, setCoupon, onChange } from '../cart.js';
 import { mountShell, mountCookieBar, toast, STATE } from '../shell.js';
 
 await mountShell();
@@ -33,20 +33,18 @@ function render() {
     return;
   }
 
-  const missing = Math.max(0, GIFT_AT - t.subtotal);
-  const pct = Math.min(100, Math.round((t.subtotal / GIFT_AT) * 100));
 
   host.innerHTML = `
   <div class="page-head">
-    <div><h1>Mi carrito</h1><div class="count">${t.count} producto(s) · envío gratis</div></div>
+    <div><h1>Mi carrito</h1><div class="count">${t.count} producto(s) · envío gratis sin mínimo</div></div>
     <a class="more" href="/categoria/?id=900000000" style="color:var(--blue);font-weight:700">Seguir comprando ›</a>
   </div>
   <div class="cart-layout">
     <div>
       <div class="card-box">
         <div class="freeship" style="margin-bottom:12px">
-          <div class="meter"><i style="width:${pct}%"></i></div>
-          <div>${missing > 0 ? `Agrega <b>${money(missing)}</b> más y recibe un <b>bono de ${money(15000)}</b> para tu próximo mercado.` : `<b>¡Desbloqueaste tu bono de ${money(15000)}!</b> Se aplica automáticamente en tu próxima compra.`}</div>
+          <div class="meter"><i style="width:100%"></i></div>
+          <div><b>Envío gratis en todo el país.</b> Sin monto mínimo, sin costo por zona ni por peso.</div>
         </div>
         ${t.items
           .map(
@@ -141,3 +139,4 @@ function render() {
     render();
   });
 }
+

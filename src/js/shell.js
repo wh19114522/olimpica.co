@@ -1,6 +1,6 @@
 ﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
-import { getCart, totals, addItem, setQty, removeItem, onChange, FREE_SHIP, GIFT_AT } from './cart.js';
+import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
 
 const CITIES = [
@@ -548,8 +548,6 @@ export function paintCart() {
     )
     .join('');
 
-  const missing = Math.max(0, GIFT_AT - t.subtotal);
-  const pct = Math.min(100, Math.round((t.subtotal / GIFT_AT) * 100));
 
   foot.innerHTML = `
     <div class="totals">
@@ -559,8 +557,8 @@ export function paintCart() {
       <div class="row grand"><span>Total</span><span>${money(t.total)}</span></div>
     </div>
     <div class="freeship">
-      <div class="meter"><i style="width:${pct}%"></i></div>
-      <div>${missing > 0 ? `Agrega <b>${money(missing)}</b> más y recibe un <b>bono de ${money(15000)}</b> para tu próximo mercado.` : `<b>¡Desbloqueaste tu bono de ${money(15000)}!</b> Se aplica automáticamente en tu próxima compra.`}</div>
+      <div class="meter"><i style="width:100%"></i></div>
+      <div><b>Envío gratis en todo el país.</b> Sin monto mínimo, sin costo por zona ni por peso.</div>
     </div>
     <a class="btn btn-red btn-block" href="/checkout">Finalizar compra</a>
     <a class="btn btn-ghost btn-block" href="/carrito/">Ver mi carrito</a>`;
@@ -701,4 +699,5 @@ export function promoDeadline() {
   writeJson(POPUP_KEY, { deadline: d, seen: 0 });
   return d;
 }
+
 

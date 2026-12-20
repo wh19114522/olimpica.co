@@ -1,4 +1,4 @@
-/* Product detail page. */
+﻿/* Product detail page. */
 import { $, $$, money, escapeHtml, unitPrice, discountPct, ratingFor, starsHtml, mulberry32, hash, qs, readJson, writeJson } from '../util.js';
 import { loadProduct, loadCat } from '../data.js';
 import { imgUrl, imgUrlFit, cardHtml, registerCards, toggleFavorite, favorites } from '../catalog.js';
@@ -105,7 +105,7 @@ function render(p) {
       </div>
 
       <div class="pdp-benefits">
-        <div class="benefit"><b>Envío gratis</b>En todas tus compras, sin mínimo.</div>
+        <div class="benefit"><b>Envío gratis</b>En todo el país, sin monto mínimo ni restricciones.</div>
         <div class="benefit"><b>Entrega hoy</b>Pide antes de las 4:00 p.m. en ${escapeHtml(STATE.city)}.</div>
         <div class="benefit"><b>Retiro en tienda</b>Listo en 2 horas, sin costo.</div>
       </div>
@@ -307,4 +307,5 @@ async function loadRelated(p) {
     host.closest('.section')?.remove();
   }
 }
+
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /** One-off generator for the static legal pages (keeps them consistent). */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +19,8 @@ const PAGES = {
       </ul>
       <h2>3. Pedidos y confirmación</h2>
       <p>El pedido se entiende perfeccionado cuando el pago es aprobado por la entidad financiera y el sistema genera el número de pedido. La confirmación se envía al correo registrado.</p>
-      <h2>4. Entrega</h2>
-      <p>La entrega el mismo día aplica para pedidos confirmados antes de las 4:00 p.m. en las ciudades con cobertura. El envío es gratuito sin monto mínimo. El retiro en tienda está disponible en las tiendas habilitadas y se confirma por correo o mensaje de texto.</p>
+      <h2>4. Entrega y envío</h2>
+      <p><b>El envío es gratuito en todo el país, sin monto mínimo y sin restricciones por número de productos, peso, volumen o zona.</b> No existen umbrales de compra para obtener el envío gratis: el costo de envío siempre es $ 0 en el checkout. La entrega el mismo día aplica para pedidos confirmados antes de las 4:00 p.m. en las ciudades con cobertura. El retiro en tienda también es gratuito y se confirma por correo o mensaje de texto.</p>
       <h2>5. Medios de pago</h2>
       <p>Aceptamos tarjetas de crédito y débito Visa, Mastercard, American Express y Diners, con autenticación 3D Secure. No ofrecemos pago contraentrega en este canal.</p>
       <h2>6. Cambios y devoluciones</h2>
@@ -107,10 +107,12 @@ const PAGES = {
     body: `
       <h2>1. Envíos</h2>
       <ul>
-        <li>Envío gratuito en todas las compras, sin monto mínimo.</li>
+        <li><b>Envío gratis en todo el país, sin monto mínimo</b>: no hay valor a partir del cual el envío sea gratuito, siempre lo es.</li>
+        <li>Sin recargos por zona, distancia, peso, volumen ni número de productos.</li>
         <li>Entrega el mismo día para pedidos confirmados antes de las 4:00 p.m. en ciudades con cobertura.</li>
         <li>Franja de entrega: 8:00 a.m. a 6:00 p.m.</li>
         <li>Retiro en tienda sin costo, listo en 2 horas.</li>
+        <li>El costo de envío que aparece en el carrito y en el checkout es siempre <b>$ 0</b>.</li>
       </ul>
       <h2>2. Retracto</h2>
       <p>El cliente puede ejercer el derecho de retracto dentro de los cinco (5) días hábiles siguientes a la entrega, siempre que el producto se encuentre en óptimas condiciones y con sus empaques originales.</p>
@@ -185,3 +187,4 @@ for (const [slug, page] of Object.entries(PAGES)) {
   fs.writeFileSync(path.join(dir, 'index.html'), tpl(slug, page));
   console.log('wrote', dir);
 }
+

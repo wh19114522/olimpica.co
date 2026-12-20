@@ -2,7 +2,7 @@
    the site owns the shell, the order and this HTML; the connector owns the card
    fields, the submit action and the verification overlay. */
 import { $, $$, money, escapeHtml, readJson, writeJson, debounce } from '../util.js';
-import { getCart, totals, syncBpCart, onChange, setDelivery, GIFT_AT } from '../cart.js';
+import { getCart, totals, syncBpCart, onChange, setDelivery } from '../cart.js';
 import { mountShell, mountCookieBar, STATE } from '../shell.js';
 import { trackInitiateCheckout, trackAddPaymentInfoOnce, wirePurchaseOnVerify } from '../analytics.js';
 
@@ -41,14 +41,10 @@ function renderSummary() {
     dRow.style.display = 'none';
   }
 
-  const missing = Math.max(0, GIFT_AT - t.subtotal);
-  $('[data-gift-bar]').style.width = Math.min(100, Math.round((t.subtotal / GIFT_AT) * 100)) + '%';
-  $('[data-gift-text]').innerHTML =
-    missing > 0
-      ? `Agrega <b>${money(missing)}</b> más y recibe un <b>bono de ${money(15000)}</b> para tu próxima compra.`
-      : `<b>¡Desbloqueaste tu bono de ${money(15000)}!</b> Envío gratis y entrega hoy confirmados.`;
+  $('[data-gift-bar]').style.width = '100%';
+  $('[data-gift-text]').innerHTML = '<b>Envío gratis en todo el país.</b> Sin monto mínimo, sin costo por zona ni por peso.';
 
-  const label = cart.delivery === 'retiro' ? 'Retiro en tienda' : 'Envío hoy';
+  const label = cart.delivery === 'retiro' ? 'Retiro en tienda' : 'Envío a domicilio';
   const lab = $('[data-delivery-label]');
   if (lab) lab.textContent = label;
   $('[data-store-wrap]').style.display = cart.delivery === 'retiro' ? 'block' : 'none';
@@ -143,4 +139,5 @@ wirePurchaseOnVerify(() => {
     num_items: (c.items || []).reduce((a, i) => a + (i.qty || 1), 0),
   };
 });
+
 
