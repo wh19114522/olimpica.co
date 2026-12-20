@@ -4074,3 +4074,25 @@ ul {
     display: none;
   }
 }
+
+/* medidas tomadas del original a 390px: tile 100×90, hueco 20, laterales 24, botón 40 */
+@media (max-width: 900px) {
+  .section.find > .wrap {
+    padding: 0 24px;
+  }
+  .section.find .catgrid {
+    gap: 20px;
+  }
+  .cattile {
+    border-radius: 12px;
+  }
+  .cattile img {
+    aspect-ratio: 100 / 90;
+  }
+  .cats-more {
+    height: 40px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 16px;
+  }
+}
