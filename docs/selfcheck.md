@@ -9,7 +9,7 @@ Referencia: `建站结账页契约.md` v1.0. Estado verificado en local (`npm ru
 | R1 tarjeta en `<input>` del mismo origen | ✅ | `#bp-card-number`, `#bp-card-expiry`, `#bp-card-cvc` son `input[type=text]` normales, sin Shadow DOM ni iframe |
 | R2 checkout propio | ✅ | `/checkout` servido como HTML propio (`checkout.html`) |
 | R3 el éxito lo decide el front | ✅ | `POST /api/checkout` responde 200 + JSON; el connector hace `location.href = '/order/<n>'` |
-| Rutas | ✅ | `_redirects`: `/checkout` → `/checkout.html` 200, `/checkout/*` → 200, `/order/*` → `/order/index.html` 200 (rewrite, no 301) |
+| Rutas | ✅ | `/checkout` → `functions/checkout.js` (200) · `/checkout/` → `dist/checkout/index.html` (200) · `/order/<n>` → `functions/order/[[path]].js` (200). Sin `_redirects`: Pages convierte en 308 cualquier rewrite hacia `*.html` y eso generaba bucle |
 | Rutas absolutas | ✅ | head usa `/bp/connector.css` y `/bp/connector.js`; ningún `<base>` en el documento |
 | Orden del head | ✅ | ① script UTM inline → ② `window.__BP_CART__` → ③ `/bp/*` |
 | UTM | ✅ | captura en `sessionStorage.bp_utm` + cookie `bp_utm` (7 días), incluye `adset_id`, `fbclid`, `ttclid`, `gclid`, `sub1..5` |
@@ -87,6 +87,8 @@ sin `./bp/` relativo, sin `preventDefault` en el submit, `#bp-submit` intacto.
 
 ```bash
 curl -sI  https://SITE/checkout | head -20          # 200, sin Location, CSP con wss://
+curl -sI  https://SITE/checkout/ | head -5           # 200
+curl -sI  https://SITE/order/OL-TEST-0001 | head -5  # 200
 curl -s -o /dev/null -w '%{http_code}\n' https://SITE/bp/connector.js
 curl -s -o /dev/null -w '%{http_code}\n' https://SITE/bp/3ds/img/visa.svg
 curl -s 'https://SITE/checkout?utm_source=fb&adset_id=123' | grep -c bp_utm

@@ -30,17 +30,19 @@ npm run assets     # re-descarga logos, banners e iconos
 
 ```
 index.html                    home
-checkout.html                 /checkout  (y /checkout/ vía _redirects, sin 301)
-order/index.html              /order/<número>  (rewrite 200)
+checkout.html                 /checkout  → función (200) · checkout/index.html → /checkout/ (200)
+order/index.html              /order/<número> vía functions/order/[[path]].js
 buscar/ categoria/ producto/ carrito/ ofertas/ tiendas/ cuenta/ legal/
 functions/api/cart.js         GET  /api/cart      → contrato §5.2
 functions/api/checkout.js     POST /api/checkout  → contrato §6.1 (siempre 200 + JSON)
+functions/checkout.js         GET  /checkout      → 200 sin redirección
+functions/order/[[path]].js   GET  /order/<n>     → 200 sin redirección
 public/bp/                    paquete del connector, tal cual (connector.js, css, config.json, 3ds/*)
 public/data/                  catálogo estático (c/<catId>.json, p/<shard>.json, idx.json, ofertas.json)
 public/assets/img/            logos, banners, iconos, fuentes Olimpica
 public/_headers               CSP + cabeceras de seguridad (contrato §7.1)
-public/_redirects             rewrites de /checkout y /order/*
 scripts/scrape.mjs            crawler VTEX (partición por precio, reanudable)
+scripts/postbuild.mjs         genera dist/checkout/index.html (para /checkout/)
 scripts/fetch-assets.mjs      descarga de material gráfico
 docs/selfcheck.md             checklist del contrato
 ```
@@ -55,7 +57,12 @@ docs/selfcheck.md             checklist del contrato
 | Variable de entorno | `NODE_VERSION=22` |
 | Functions directory | `functions` (se detecta automáticamente) |
 
-El proyecto ya trae `public/_headers` y `public/_redirects`; Vite los copia a `dist/`.
+El proyecto no usa `_redirects`: Cloudflare Pages responde **308** cuando el destino
+de un rewrite es un `*.html`, y volver a reescribir a `.html` provoca un bucle
+(`ERR_TOO_MANY_REDIRECTS`). Por eso `/checkout` y `/order/<n>` los sirven Functions
+(`functions/checkout.js`, `functions/order/[[path]].js`) con estado 200, y
+`/checkout/` existe como archivo real (`dist/checkout/index.html`, generado por
+`scripts/postbuild.mjs`).
 
 ## Píxel de Meta
 
