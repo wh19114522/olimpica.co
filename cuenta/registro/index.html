@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crear cuenta | Olímpica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body data-mode="registro">
+    <div id="site-header"></div>
+    <main class="auth-wrap">
+      <div class="auth-card">
+        <h1>Crear cuenta</h1>
+        <p class="sub">Regístrate y recibe envío gratis, entrega el mismo día y ofertas exclusivas.</p>
+        <form data-form>
+          <div class="form-msg" data-msg></div>
+          <div class="field">
+            <label for="r-name">Nombre completo</label>
+            <input id="r-name" type="text" autocomplete="name" placeholder="Nombre y apellidos" required />
+          </div>
+          <div class="field">
+            <label for="r-email">Correo electrónico</label>
+            <input id="r-email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required />
+          </div>
+          <div class="field">
+            <label for="r-phone">Teléfono</label>
+            <input id="r-phone" type="tel" autocomplete="tel" placeholder="300 000 0000" required />
+          </div>
+          <div class="field">
+            <label for="r-pass">Contraseña</label>
+            <input id="r-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required />
+          </div>
+          <div class="field">
+            <label for="r-pass2">Repetir contraseña</label>
+            <input id="r-pass2" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" required />
+          </div>
+          <label class="fitem" style="margin:6px 0 12px">
+            <input type="checkbox" id="r-terms" />
+            <span>Acepto el <a href="/legal/aviso-privacidad/" style="color:var(--blue);text-decoration:underline">Aviso de privacidad</a> y la <a href="/legal/privacidad/" style="color:var(--blue);text-decoration:underline">Política de privacidad</a>.</span>
+          </label>
+          <button class="btn btn-red btn-lg" type="submit">Crear mi cuenta</button>
+        </form>
+        <div class="auth-alt">¿Ya tienes cuenta? <a href="/cuenta/ingresar/">Inicia sesión</a></div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/src/js/pages/cuenta.js"></script>
+  </body>
+</html>

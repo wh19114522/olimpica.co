@@ -1,0 +1,84 @@
+﻿<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ofertas Flash | Olímpica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body data-mode="ofertas">
+    <div id="site-header"></div>
+    <main>
+      <div class="maxi" style="background:#c70000;color:#fff">
+        <div class="wrap" style="display:flex;align-items:center;gap:20px;padding:18px var(--pad);flex-wrap:wrap">
+          <img src="/assets/img/logo-flash.svg" alt="Flash" style="height:34px;filter:brightness(0) invert(1)" />
+          <div style="font-size:22px;font-weight:800">Hasta 70% OFF + Envío gratis</div>
+          <div class="clock" style="margin-left:auto;color:#fff">
+            <span>Termina en</span>
+            <span class="clock" data-promo-clock>
+              <span class="unit" data-h>01</span>:<span class="unit" data-m>00</span>:<span class="unit" data-s>00</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <nav class="breadcrumb" data-crumbs></nav>
+        <div class="page-head">
+          <div>
+            <h1 data-title>Ofertas Flash</h1>
+            <div class="count" data-count></div>
+          </div>
+          <label class="select">
+            <span>Ordenar:</span>
+            <select data-sort>
+              <option value="discount">Mayor descuento</option>
+              <option value="rel">Relevancia</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+              <option value="name">Nombre A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="catalog">
+          <aside class="filters">
+            <div class="fgroup">
+              <h3>Marcas</h3>
+              <div data-fbrands></div>
+            </div>
+            <div class="fgroup">
+              <h3>Precio</h3>
+              <label class="fitem"><input type="radio" name="pr" value="all" checked data-fprice /> Todos los precios</label>
+              <label class="fitem"><input type="radio" name="pr" value="a" data-fprice /> Hasta $ 10.000</label>
+              <label class="fitem"><input type="radio" name="pr" value="b" data-fprice /> $ 10.000 – $ 30.000</label>
+              <label class="fitem"><input type="radio" name="pr" value="c" data-fprice /> $ 30.000 – $ 80.000</label>
+              <label class="fitem"><input type="radio" name="pr" value="d" data-fprice /> $ 80.000 – $ 200.000</label>
+              <label class="fitem"><input type="radio" name="pr" value="e" data-fprice /> Más de $ 200.000</label>
+            </div>
+            <div class="fgroup">
+              <h3>Otros filtros</h3>
+              <label class="fitem"><input type="checkbox" data-foffers /> Solo con descuento</label>
+              <label class="fitem"><input type="checkbox" data-fstock /> Disponible hoy</label>
+            </div>
+          </aside>
+
+          <section>
+            <div class="toolbar">
+              <div style="font-size:13px;color:var(--muted)" data-shown></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <div data-active style="display:flex;gap:6px;flex-wrap:wrap"></div>
+                <button class="chip" type="button" data-clear>Limpiar filtros</button>
+              </div>
+            </div>
+            <div class="product-grid" data-grid></div>
+            <div class="pager" data-pager></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/src/js/pages/catalogo.js"></script>
+  </body>
+</html>
+
