@@ -16,7 +16,7 @@ function newOrderNumber() {
   return `OL-${stamp}-${rnd}`;
 }
 
-const blank = () => ({ order: newOrderNumber(), items: [], delivery: 'envio', store: null, coupon: '' });
+const blank = () => ({ order: newOrderNumber(), items: [], delivery: 'envio', store: null });
 
 let state = load();
 
@@ -80,7 +80,7 @@ export function getCart() {
 export function totals(s = state) {
   const items = s.items.map((it) => ({ ...it, line: it.price * it.qty }));
   const subtotal = items.reduce((a, it) => a + it.line, 0);
-  const discount = s.coupon === 'NAVIDAD10' ? Math.round(subtotal * 0.1) : 0;
+  const discount = 0;
   const shipping = 0;
   const total = Math.max(0, subtotal - discount + shipping);
   return { order: s.order, items, subtotal, discount, shipping, total, count: items.reduce((a, it) => a + it.qty, 0) };
@@ -127,11 +127,7 @@ export function setDelivery(mode, store) {
   persist();
 }
 
-export function setCoupon(code) {
-  state.coupon = String(code || '').trim().toUpperCase();
-  persist();
-  return state.coupon === 'NAVIDAD10';
-}
+
 
 export function clearCart(keepOrder = false) {
   const order = keepOrder ? state.order : newOrderNumber();
@@ -155,4 +151,5 @@ export function syncBpCart() {
   c.locale = document.documentElement.lang || 'es-CO';
   return c;
 }
+
 

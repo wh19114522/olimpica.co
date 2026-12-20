@@ -100,16 +100,11 @@
               </label>
             </div>
             <div style="display:none;margin-top:12px" data-store-wrap>
-              <label class="field">
-                <label>Tienda para retiro</label>
-                <select data-store>
-                  <option>Olímpica Barranquilla 72 — Cra. 72 # 76-30</option>
-                  <option>Olímpica Alto Prado — Cra. 52 # 78-20</option>
-                  <option>Olímpica Villa Santos — Cra. 51B # 98-40</option>
-                  <option>Olímpica Buenavista — Cra. 53 # 99-60</option>
-                  <option>Olímpica Miramar — Cra. 46 # 76-120</option>
-                </select>
-              </label>
+              <div class="field">
+                <label>Ciudad de retiro</label>
+                <input id="t-pickup-city" type="text" value="Barranquilla" readonly />
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin-top:6px">Retiras en la tienda Olímpica de tu ciudad. Te avisamos por correo cuando el pedido esté listo.</p>
             </div>
           </div>
 
@@ -266,6 +261,7 @@
     <script type="module" src="/src/js/pages/checkout.js"></script>
   </body>
 </html>
+
 
 
 

@@ -1,4 +1,4 @@
-﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
+/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
 import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
@@ -152,7 +152,7 @@ export function footerHtml() {
     ['PQR y contacto', '/legal/pqr/'],
     ['Domicilios', '/tiendas/'],
     ['Tiendas y horarios', '/tiendas/'],
-    ['Envíos y devoluciones', '/legal/devoluciones/'],
+    ['Domicilios', '/legal/devoluciones/'],
     ['Preguntas frecuentes', '/legal/pqr/'],
   ];
   const company = [
@@ -162,11 +162,14 @@ export function footerHtml() {
     ['Proveedores', '/legal/pqr/'],
   ];
   const legal = [
-    ['Términos y condiciones', '/legal/terminos/'],
-    ['Aviso de privacidad', '/legal/aviso-privacidad/'],
-    ['Política de privacidad', '/legal/privacidad/'],
-    ['Política de cookies', '/legal/cookies/'],
-    ['Devoluciones', '/legal/devoluciones/'],
+    ['Términos y Condiciones Generales', '/legal/terminos/'],
+    ['Aviso de Privacidad', '/legal/aviso-privacidad/'],
+    ['Política de Privacidad', '/legal/privacidad/'],
+    ['Política de Reversión de pago', '/legal/devoluciones/'],
+    ["Aviso de Privacidad PQR's", 'https://www.olimpica.com/aviso-de-privacidad-pqrs'],
+    ['Términos de Marketplace', 'https://www.olimpica.com/terminos-y-condiciones-marketplace'],
+    ['Términos y Condiciones Flash', 'https://www.olimpica.com/terminos-condiciones-flash'],
+    ['Términos de Promociones', 'https://www.olimpica.com/terminos-y-condiciones-de-promociones'],
   ];
   const col = (title, links) =>
     `<div><h4>${title}</h4>${links.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div>`;
@@ -222,7 +225,7 @@ export function footerHtml() {
           <div style="display:flex;gap:14px">
             <a href="/legal/terminos/">Términos</a>
             <a href="/legal/privacidad/">Privacidad</a>
-            <a href="/legal/cookies/">Cookies</a>
+            <a href="/legal/devoluciones/">Reversión</a>
           </div>
         </div>
       </div>
@@ -728,6 +731,7 @@ export function promoDeadline() {
   writeJson(POPUP_KEY, { deadline: d, seen: 0 });
   return d;
 }
+
 
 
 

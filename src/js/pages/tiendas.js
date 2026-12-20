@@ -1,68 +1,94 @@
-/* Store locator (retiro en tienda). */
+/* Tiendas: replica la página "Nuestras tiendas" del sitio original.
+   Los datos por tienda no son públicos (Master Data responde 403 y la lista
+   vive en la app de geolocalización), así que aquí se muestran los datos
+   agregados reales y el buscador por ciudad enlaza al localizador oficial. */
 import { $, $$, escapeHtml, readJson, writeJson } from '../util.js';
 import { mountShell, mountCookieBar, toast } from '../shell.js';
 
-const STORES = [
-  ['Barranquilla', 'Olímpica Barranquilla 72', 'Cra. 72 # 76-30', '7:00 a.m. – 10:00 p.m.', true],
-  ['Barranquilla', 'Olímpica Alto Prado', 'Cra. 52 # 78-20', '7:00 a.m. – 10:00 p.m.', true],
-  ['Barranquilla', 'Olímpica Villa Santos', 'Cra. 51B # 98-40', '7:00 a.m. – 10:00 p.m.', true],
-  ['Barranquilla', 'Olímpica Buenavista', 'Cra. 53 # 99-60', '8:00 a.m. – 9:00 p.m.', true],
-  ['Barranquilla', 'Olímpica Miramar', 'Cra. 46 # 76-120', '7:00 a.m. – 10:00 p.m.', true],
-  ['Bogotá', 'Olímpica Suba', 'Av. Suba # 115-20', '7:00 a.m. – 10:00 p.m.', true],
-  ['Bogotá', 'Olímpica Kennedy', 'Cll. 38 Sur # 72-30', '7:00 a.m. – 10:00 p.m.', false],
-  ['Cartagena', 'Olímpica Bocagrande', 'Cra. 2 # 5-40', '7:00 a.m. – 10:00 p.m.', true],
-  ['Cartagena', 'Olímpica El Bosque', 'Cra. 12 # 65-10', '7:00 a.m. – 9:00 p.m.', true],
-  ['Medellín', 'Olímpica Laureles', 'Cra. 76 # 33-45', '8:00 a.m. – 10:00 p.m.', true],
-  ['Santa Marta', 'Olímpica Rodadero', 'Cll. 5 # 2-20', '7:00 a.m. – 10:00 p.m.', true],
-  ['Sincelejo', 'Olímpica Sincelejo Centro', 'Cll. 20 # 15-30', '7:00 a.m. – 9:00 p.m.', true],
-  ['Valledupar', 'Olímpica Valledupar Norte', 'Cra. 19 # 12-40', '7:00 a.m. – 9:00 p.m.', false],
-  ['Montería', 'Olímpica Montería 27', 'Cra. 27 # 20-10', '7:00 a.m. – 9:00 p.m.', true],
-  ['Bucaramanga', 'Olímpica Cabecera', 'Cll. 48 # 34-20', '8:00 a.m. – 9:00 p.m.', true],
+const CITIES = [
+  'Barranquilla',
+  'Bogotá',
+  'Cartagena',
+  'Medellín',
+  'Santa Marta',
+  'Sincelejo',
+  'Valledupar',
+  'Montería',
+  'Bucaramanga',
+  'Pereira',
+  'Armenia',
+  'Ibagué',
+  'Neiva',
+  'Villavicencio',
+  'Cúcuta',
+  'Manizales',
+  'Pasto',
+  'Cali',
+  'Riohacha',
+  'Magangué',
 ];
+
+const LOCATOR = 'https://www.olimpica.com/nuestras-tiendas';
 
 await mountShell();
 mountCookieBar();
 
-const host = $('[data-stores]');
-const chips = $('[data-cities]');
-const cities = [...new Set(STORES.map((s) => s[0]))];
-let active = readJson('olimpica.city', 'Barranquilla');
+const host = $('[data-tiendas]');
+let filtered = [...CITIES];
 
 function paint() {
-  chips.innerHTML = ['Todas', ...cities]
-    .map(
-      (c) =>
-        `<button class="chip" type="button" data-city="${escapeHtml(c)}" data-on="${(c === 'Todas' && active === 'Todas') || c === active ? '1' : '0'}">${escapeHtml(c)}</button>`
-    )
-    .join('');
-  const list = STORES.filter((s) => active === 'Todas' || s[0] === active);
-  host.innerHTML = list
-    .map(
-      ([city, name, addr, hours, pickup]) => `<article class="card-box" style="display:grid;gap:6px">
-      <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-        <b style="font-size:15px">${escapeHtml(name)}</b>
-        ${pickup ? `<span class="pill" style="background:#e8f6ec;color:#0f8a3d;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px">Retiro disponible</span>` : `<span style="font-size:11px;color:var(--muted)">Solo compra presencial</span>`}
+  host.innerHTML = `
+    <section class="store-hero">
+      <img src="/assets/img/img-stores.png" alt="Tiendas Olímpica" onerror="this.style.display='none'">
+      <p>En Olímpica cuentas con <b>más de 400 tiendas</b> a tu disposición en <b>118 municipios</b> y <b>21 departamentos</b> del país.</p>
+    </section>
+
+    <div class="store-search">
+      <label class="field" style="flex:1;min-width:0">
+        <input type="search" data-store-q placeholder="¿En qué ciudad te encuentras?" aria-label="Ciudad">
+      </label>
+      <button class="btn btn-yellow" type="button" data-store-go>Buscar</button>
+    </div>
+
+    <div class="store-cities" data-store-cities>
+      ${filtered
+        .map(
+          (c) => `<article class="store-city">
+          <b>${escapeHtml(c)}</b>
+          <span>Retiro en tienda · sin costo</span>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <a class="btn btn-red" href="${LOCATOR}" target="_blank" rel="noopener">Ver tiendas</a>
+            <button class="btn btn-ghost" type="button" data-pick-city="${escapeHtml(c)}">Usar esta ciudad</button>
+          </div>
+        </article>`
+        )
+        .join('') || `<p style="color:var(--muted)">No encontramos esa ciudad en la lista. Usa el localizador oficial.</p>`}
+    </div>
+
+    <section class="store-app">
+      <div>
+        <h3>Compra tu mercado descargando tu APP Olímpica</h3>
+        <p>¡En un solo clic!</p>
+        <div class="app-badges" style="margin-top:12px">
+          <a href="https://play.google.com/store/search?q=olimpica&c=apps" target="_blank" rel="noopener"><img src="/assets/img/app-google-play.svg" alt="Google Play"></a>
+          <a href="https://apps.apple.com/co/search?term=olimpica" target="_blank" rel="noopener"><img src="/assets/img/app-apple.svg" alt="App Store"></a>
+        </div>
       </div>
-      <div style="font-size:13px;color:var(--muted)">${escapeHtml(addr)} · ${escapeHtml(city)}</div>
-      <div style="font-size:13px">Horario: ${escapeHtml(hours)}</div>
-      <div style="display:flex;gap:8px;margin-top:6px">
-        <button class="btn btn-ghost" type="button" data-pick="${escapeHtml(name)}">Usar esta tienda</button>
-        <a class="btn btn-red" href="/categoria/?id=900000000">Comprar aquí</a>
-      </div>
-    </article>`
-    )
-    .join('');
-  $$('[data-city]', chips).forEach((b) =>
+      <img src="/assets/img/img-app.png" alt="App Olímpica">
+    </section>`;
+
+  $('[data-store-go]')?.addEventListener('click', () => {
+    const q = ($('[data-store-q]').value || '').trim().toLowerCase();
+    filtered = q ? CITIES.filter((c) => c.toLowerCase().includes(q)) : [...CITIES];
+    paint();
+  });
+  $('[data-store-q]')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('[data-store-go]')?.click();
+  });
+  $$('[data-pick-city]').forEach((b) =>
     b.addEventListener('click', () => {
-      active = b.dataset.city;
-      paint();
-    })
-  );
-  $$('[data-pick]').forEach((b) =>
-    b.addEventListener('click', () => {
-      writeJson('olimpica.city', active === 'Todas' ? 'Barranquilla' : active);
-      writeJson('olimpica.store', b.dataset.pick);
-      toast('Tienda seleccionada: ' + b.dataset.pick);
+      writeJson('olimpica.city', b.dataset.pickCity);
+      toast('Ciudad de entrega: ' + b.dataset.pickCity);
     })
   );
 }

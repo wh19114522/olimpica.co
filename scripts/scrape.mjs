@@ -67,7 +67,7 @@ function project(p) {
   const item = p?.items?.[0];
   const offer = item?.sellers?.[0]?.commertialOffer;
   if (!item || !offer) return null;
-  const imgs = [...new Set((item.images || []).map((i) => i.imageUrl).filter(Boolean))].slice(0, 5);
+  const imgs = [...new Set((item.images || []).map((i) => i.imageUrl).filter(Boolean))].slice(0, 12);
   if (!imgs.length) return null;
 
   const skip = new Set(['ean', 'measurement_unit', 'unit_multiplier', 'unit_multiplier_un', 'parametros']);
@@ -443,6 +443,7 @@ main().catch((e) => {
   console.error('FATAL', e);
   process.exit(1);
 });
+
 
 
 

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+﻿import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 const p = (f) => resolve(process.cwd(), f);
@@ -106,7 +106,6 @@ export default defineConfig({
         legalTerminos: p('legal/terminos/index.html'),
         legalPrivacidad: p('legal/privacidad/index.html'),
         legalAviso: p('legal/aviso-privacidad/index.html'),
-        legalCookies: p('legal/cookies/index.html'),
         legalDevoluciones: p('legal/devoluciones/index.html'),
         legalPqr: p('legal/pqr/index.html'),
       },
@@ -120,3 +119,4 @@ export default defineConfig({
     },
   },
 });
+

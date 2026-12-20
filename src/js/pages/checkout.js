@@ -1,4 +1,4 @@
-﻿/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
+/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
    the site owns the shell, the order and this HTML; the connector owns the card
    fields, the submit action and the verification overlay. */
 import { $, $$, money, escapeHtml, readJson, writeJson, debounce } from '../util.js';
@@ -48,6 +48,8 @@ function renderSummary() {
   const lab = $('[data-delivery-label]');
   if (lab) lab.textContent = label;
   $('[data-store-wrap]').style.display = cart.delivery === 'retiro' ? 'block' : 'none';
+  const pickCity = document.getElementById('t-pickup-city');
+  if (pickCity) pickCity.value = STATE.city;
   $$('[data-delivery] .opt').forEach((o, i) => (o.dataset.on = (i === 0) === (cart.delivery !== 'retiro') ? '1' : '0'));
 }
 
@@ -113,9 +115,7 @@ $$('[data-delivery] input').forEach((input) =>
     renderSummary();
   })
 );
-$('[data-store]')?.addEventListener('change', (e) => {
-  setDelivery(getCart().delivery, e.target.value);
-});
+
 
 /* ------------------------------------------------------------------ pixel */
 
@@ -139,5 +139,6 @@ wirePurchaseOnVerify(() => {
     num_items: (c.items || []).reduce((a, i) => a + (i.qty || 1), 0),
   };
 });
+
 
 

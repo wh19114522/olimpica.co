@@ -1,18 +1,10 @@
 ﻿/* Cart page. */
 import { $, $$, money, escapeHtml } from '../util.js';
-import { getCart, totals, setQty, removeItem, setDelivery, setCoupon, onChange } from '../cart.js';
+import { getCart, totals, setQty, removeItem, setDelivery, onChange } from '../cart.js';
 import { mountShell, mountCookieBar, toast, STATE } from '../shell.js';
 
 await mountShell();
 mountCookieBar();
-
-const STORES = [
-  ['Olímpica Barranquilla 72', 'Cra. 72 # 76-30, Barranquilla'],
-  ['Olímpica Alto Prado', 'Cra. 52 # 78-20, Barranquilla'],
-  ['Olímpica Villa Santos', 'Cra. 51B # 98-40, Barranquilla'],
-  ['Olímpica Buenavista', 'Cra. 53 # 99-60, Barranquilla'],
-  ['Olímpica Miramar', 'Cra. 46 # 76-120, Barranquilla'],
-];
 
 const host = $('[data-cart]');
 render();
@@ -80,12 +72,11 @@ function render() {
           </label>
         </div>
         <div style="margin-top:12px;display:${cart.delivery === 'retiro' ? 'block' : 'none'}" data-store-wrap>
-          <label class="field">
-            <label>Tienda para retiro</label>
-            <select data-store>
-              ${STORES.map(([n, a]) => `<option value="${escapeHtml(n)}" ${cart.store === n ? 'selected' : ''}>${escapeHtml(n)} — ${escapeHtml(a)}</option>`).join('')}
-            </select>
-          </label>
+          <div class="field">
+            <label>Ciudad de retiro</label>
+            <input type="text" value="${escapeHtml(STATE.city)}" readonly>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px">Retiras en la tienda Olímpica de tu ciudad. Te avisamos cuando esté listo.</p>
         </div>
       </div>
     </div>
@@ -94,13 +85,10 @@ function render() {
       <div class="card-box">
         <h2>Resumen del pedido</h2>
         <div class="summary-row"><span>Subtotal</span><b>${money(t.subtotal)}</b></div>
-        ${t.discount ? `<div class="summary-row" style="color:var(--green)"><span>Descuento (NAVIDAD10)</span><b>− ${money(t.discount)}</b></div>` : ''}
+
         <div class="summary-row"><span>Envío</span><b style="color:var(--green)">Gratis</b></div>
         <div class="summary-row grand"><span>Total</span><span>${money(t.total)}</span></div>
-        <form style="display:flex;gap:8px;margin:12px 0" data-coupon>
-          <input class="field" style="flex:1;height:42px;border:1px solid #d2d2d2;border-radius:8px;padding:0 12px" placeholder="Código de descuento" value="${escapeHtml(cart.coupon || '')}">
-          <button class="btn btn-ghost" type="submit">Aplicar</button>
-        </form>
+
         <a class="btn btn-red btn-block btn-lg" href="/checkout">Continuar compra</a>
         <div class="secure">🔒 Pago seguro · 3D Secure · Envío gratis</div>
         <div class="pay-logos"><span>VISA</span><span>MC</span><span>AMEX</span><span>DINERS</span><span>PSE</span></div>
@@ -127,16 +115,10 @@ function render() {
       render();
     })
   );
-  $('[data-store]')?.addEventListener('change', (e) => {
-    setDelivery(getCart().delivery, e.target.value);
-    toast('Tienda de retiro: ' + e.target.value);
-  });
-  $('[data-coupon]')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = e.target.querySelector('input');
-    const ok = setCoupon(input.value);
-    toast(ok ? 'Cupón aplicado: 10% de descuento' : 'Cupón no válido', ok ? 'icon-cart.svg' : 'icon-menu.svg');
-    render();
-  });
+
+
 }
+
+
+
 
