@@ -3422,3 +3422,108 @@ ul {
     min-width: 0;
   }
 }
+
+/* ---- tarjetas de producto con altura idéntica (grid y rieles) ---- */
+.pcard {
+  height: 100%;
+}
+.pcard .body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  padding: 10px 12px 12px;
+}
+.pcard .brand {
+  height: 15px;
+  line-height: 15px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcard .name {
+  height: 51px;
+  min-height: 51px;
+  max-height: 51px;
+  line-height: 17px;
+  margin: 0;
+  overflow: hidden;
+}
+.pcard .unit-price {
+  height: 15px;
+  line-height: 15px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcard .list {
+  height: 16px;
+  line-height: 16px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pcard .price {
+  height: 28px;
+  line-height: 28px;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pcard .stock {
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  overflow: hidden;
+}
+.pcard .stock .meter-label {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcard .stock .meter {
+  height: 5px;
+  margin-top: 3px;
+}
+.pcard .free-ship {
+  height: 15px;
+  line-height: 15px;
+  margin: 0;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcard .add {
+  margin-top: auto;
+  height: 38px;
+  flex: none;
+}
+.rail {
+  align-items: stretch;
+}
+.product-grid {
+  grid-auto-rows: 1fr;
+}
+@media (max-width: 560px) {
+  .pcard .name {
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+  }
+  .pcard .price {
+    height: 24px;
+    line-height: 24px;
+  }
+  .pcard .add {
+    height: 34px;
+  }
+}

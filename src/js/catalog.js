@@ -68,16 +68,16 @@ export function cardHtml(raw, { hot = false, compact = false } = {}) {
     <div class="body">
       <span class="brand">${escapeHtml(c.brand || 'Olímpica')}</span>
       <a class="name" href="/producto/?id=${c.id}">${escapeHtml(c.name)}</a>
-      ${unit ? `<span class="unit-price">${escapeHtml(unit)}</span>` : ''}
-      ${c.list > c.price ? `<span class="list">${money(c.list)}</span>` : ''}
+      <span class="unit-price">${unit ? escapeHtml(unit) : '&nbsp;'}</span>
+      <span class="list">${c.list > c.price ? money(c.list) : '&nbsp;'}</span>
       <span class="price">${money(c.price)}</span>
-      ${
+      <div class="stock">${
         few
-          ? `<div class="stock"><div class="meter-label">¡Quedan ${c.stock} unidades!</div><div class="meter"><i style="width:${Math.min(100, Math.round((c.stock / 12) * 100))}%"></i></div></div>`
+          ? `<div class="meter-label">¡Quedan ${c.stock} unidades!</div><div class="meter"><i style="width:${Math.min(100, Math.round((c.stock / 12) * 100))}%"></i></div>`
           : out
-          ? `<div class="stock"><div class="meter-label" style="color:#8a8a8a">Agotado temporalmente</div></div>`
+          ? `<div class="meter-label" style="color:#8a8a8a">Agotado temporalmente</div>`
           : ''
-      }
+      }</div>
       <span class="free-ship"><img src="/assets/img/icon-shipping.svg" alt="">Envío gratis · llega hoy</span>
       <button class="add" type="button" data-add="${c.id}" ${out ? 'disabled style="opacity:.5"' : ''}>
         <img src="/assets/img/icon-cart.svg" alt="">Agregar
