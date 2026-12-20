@@ -20,19 +20,20 @@ const BANNERS = [
   ['banner-13.png', '/ofertas/'],
 ];
 
+/** [imagen, etiqueta, enlace] — etiqueta ya viene impresa en cada tile (como el original) */
 const TILES = [
-  ['grid-cuidado.png', 'Cuidado Personal', '/categoria/?id=13000000'],
+  ['grid-cuidado.png', 'Medicamentos y dermo', '/categoria/?id=901000000'],
   ['grid-licores.png', 'Licores', '/buscar/?q=licores'],
-  ['grid-frutas.png', 'Frutas y Verduras', '/buscar/?q=frutas'],
-  ['grid-aseo.png', 'Aseo Hogar', '/buscar/?q=aseo'],
+  ['grid-frutas.png', 'Cuidado personal', '/categoria/?id=13000000'],
+  ['grid-aseo.png', 'Frutas y verduras', '/buscar/?q=frutas'],
   ['grid-electro.png', 'Electrodomésticos', '/categoria/?id=6000000'],
+  ['grid-impresoras.png', '¡Aprovéchalas!', '/ofertas/'],
   ['grid-celulares.png', 'Celulares', '/buscar/?q=celular'],
   ['grid-tv.png', 'Televisores', '/buscar/?q=televisor'],
-  ['grid-cocina.png', 'Cocina', '/categoria/?id=724000000'],
-  ['grid-impresoras.png', 'Impresoras', '/buscar/?q=impresora'],
+  ['grid-cocina.png', 'Hogar', '/categoria/?id=3000000'],
+  ['grid-informatica.png', 'Computadores', '/buscar/?q=computador'],
   ['grid-aires.png', 'Aires acondicionados', '/buscar/?q=aire%20acondicionado'],
-  ['grid-informatica.png', 'Informática', '/buscar/?q=computador'],
-  ['grid-ofertas.png', 'Ofertas', '/ofertas/'],
+  ['grid-ofertas.png', 'Navidad y juguetería', '/ofertas/'],
 ];
 
 await mountShell({ home: true });
@@ -104,7 +105,10 @@ rail($('[data-rail-hogar]'), (home?.electro || []).slice(10, 30), {});
 const tileHost = $('[data-catgrid]');
 if (tileHost) {
   tileHost.innerHTML = TILES.map(
-    ([img, label, href]) => `<a class="cattile" href="${href}"><img src="/assets/img/${img}" alt="${escapeHtml(label)}" loading="lazy"><span>${escapeHtml(label)}</span></a>`
+    ([img, label, href]) =>
+      `<a class="cattile" href="${href}" aria-label="${escapeHtml(label)}">
+        <img src="/assets/img/${img}" alt="${escapeHtml(label)}" loading="lazy">
+      </a>`
   ).join('');
 }
 
@@ -176,4 +180,6 @@ const secondMaxi = $('[data-maxi-2]');
 if (secondMaxi) {
   secondMaxi.innerHTML = `<img src="/assets/img/strip-02.png" alt="Descuentos con tarjeta Olímpica" loading="lazy">`;
 }
+
+
 

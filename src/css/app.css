@@ -3977,3 +3977,100 @@ ul {
     display: none;
   }
 }
+
+/* ---- "Encuentra todo fácilmente": mosaico 3×2 en móvil, estilo tienda ---- */
+.cats-more {
+  display: none;
+}
+.cattile {
+  position: relative;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: none;
+  padding: 0;
+  text-align: center;
+}
+.cattile:hover {
+  transform: none;
+  box-shadow: none;
+}
+.cattile img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+.cattile span {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #232323;
+  line-height: 1.15;
+}
+.cattile.icon {
+  background: #ffd9e2;
+  display: grid;
+  place-items: center;
+}
+.cattile.icon img {
+  width: 68%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .section.find {
+    padding-top: 18px;
+  }
+  .section.find .section-head {
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .section.find .section-head h2 {
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .section.find .section-head p {
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+  .section.find .section-head .more {
+    display: none;
+  }
+  .section.find .catgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cattile {
+    border-radius: 12px;
+  }
+  .cattile span {
+    font-size: 9px;
+    bottom: 5px;
+  }
+  .cats-more {
+    display: flex;
+    margin-top: 14px;
+    height: 44px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .catgrid + .cats-more {
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 900px) {
+  /* el original muestra 6 categorías en móvil (3×2) */
+  .section.find .catgrid .cattile:nth-child(n + 7) {
+    display: none;
+  }
+}
