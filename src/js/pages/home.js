@@ -1,7 +1,7 @@
-/* Home page. */
+﻿/* Home page. */
 import { $, $$, escapeHtml, debounce } from '../util.js';
 import { loadHome } from '../data.js';
-import { cardHtml, registerCards } from '../catalog.js';
+import { cardHtml, registerCards, imgUrlFit } from '../catalog.js';
 import { mountShell, mountCookieBar, mountEntryPopup, startCountdown, promoDeadline } from '../shell.js';
 
 const BANNERS = [
@@ -110,13 +110,24 @@ if (tileHost) {
 
 const bubbleHost = $('[data-bubbles]');
 if (bubbleHost) {
-  const bubbles = TILES.slice(0, 9);
-  bubbleHost.innerHTML = bubbles
-    .map(
-      ([img, label, href]) =>
-        `<a class="bubble" href="${href}"><span class="b-img"><img src="/assets/img/${img}" alt="${escapeHtml(label)}" loading="lazy"></span><span>${escapeHtml(label)}</span></a>`
-    )
-    .join('');
+  const picks = (home?.populares || home?.ofertas || []).slice(0, 10);
+  if (picks.length) {
+    bubbleHost.innerHTML = picks
+      .map(
+        (p) => `<a class="bubble" href="/producto/?id=${p.i}">
+          <span class="b-img"><img src="${imgUrlFit(p.im, 220)}" alt="${escapeHtml(p.n)}" loading="lazy"></span>
+          <span>${escapeHtml(p.n.length > 22 ? p.n.slice(0, 21) + '…' : p.n)}</span>
+        </a>`
+      )
+      .join('');
+  } else {
+    bubbleHost.innerHTML = TILES.slice(0, 9)
+      .map(
+        ([img, label, href]) =>
+          `<a class="bubble" href="${href}"><span class="b-img"><img src="/assets/img/${img}" alt="${escapeHtml(label)}" loading="lazy"></span><span>${escapeHtml(label)}</span></a>`
+      )
+      .join('');
+  }
 }
 
 /* ---------------------------------------------------------------- teasers */
@@ -165,3 +176,4 @@ const secondMaxi = $('[data-maxi-2]');
 if (secondMaxi) {
   secondMaxi.innerHTML = `<img src="/assets/img/strip-02.png" alt="Descuentos con tarjeta Olímpica" loading="lazy">`;
 }
+

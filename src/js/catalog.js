@@ -1,4 +1,4 @@
-/* Product card rendering + shared catalog behaviours. */
+﻿/* Product card rendering + shared catalog behaviours. */
 import { $, $$, money, escapeHtml, unitPrice, discountPct, readJson, writeJson } from './util.js';
 import { addItem, totals } from './cart.js';
 import { trackAddToCart } from './analytics.js';
@@ -69,7 +69,7 @@ export function cardHtml(raw, { hot = false, compact = false } = {}) {
       <span class="brand">${escapeHtml(c.brand || 'Olímpica')}</span>
       <a class="name" href="/producto/?id=${c.id}">${escapeHtml(c.name)}</a>
       <span class="unit-price">${unit ? escapeHtml(unit) : '&nbsp;'}</span>
-      <span class="list">${c.list > c.price ? money(c.list) : '&nbsp;'}</span>
+      <span class="list">${c.list > c.price ? money(c.list) : ''}</span>
       <span class="price">${money(c.price)}</span>
       <div class="stock">${
         few
@@ -214,3 +214,4 @@ export function setQueryParam(key, value) {
   else url.searchParams.set(key, value);
   history.replaceState(null, '', url.pathname + url.search);
 }
+

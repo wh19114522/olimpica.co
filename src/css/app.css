@@ -3540,3 +3540,184 @@ ul {
   object-fit: contain;
 }
 
+
+/* ---- móvil: correcciones de maquetación ---- */
+@media (max-width: 900px) {
+  /* el botón "Categorías" y el burger hacían lo mismo: se oculta el primero */
+  .nav-cat {
+    display: none;
+  }
+  .header-in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .searchbox {
+    min-width: 0;
+  }
+  .searchbox input {
+    min-width: 0;
+    width: 100%;
+  }
+  .nav-in {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .logo-link {
+    width: 96px;
+  }
+  .header-in {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .searchbox {
+    height: 40px;
+    padding-left: 10px;
+  }
+  .searchbox input {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .searchbox .go {
+    width: 30px;
+    height: 30px;
+  }
+  .act {
+    padding: 0 6px;
+    height: 40px;
+  }
+  .act-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .act-icon img {
+    width: 18px;
+  }
+  .nav-in {
+    height: 56px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .nav-flash {
+    height: 42px;
+    width: 76px;
+  }
+  .nav-flash img {
+    width: 56px;
+  }
+  .burger {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* migas de pan en una sola línea */
+  .breadcrumb {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-wrap: nowrap;
+  }
+  .breadcrumb .sep {
+    flex: none;
+  }
+
+  /* botón de filtros compacto */
+  .btn.only-mobile {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-radius: 999px;
+  }
+  .page-head .count {
+    font-size: 12px;
+  }
+
+  /* subcategorías más densas */
+  .chip {
+    font-size: 11.5px;
+    padding: 6px 10px;
+  }
+
+  /* banda de héroe: proporción natural del banner, sin recortes ni franjas */
+  .hero-slide {
+    aspect-ratio: 1920 / 452;
+    background: #b00000;
+  }
+  .hero-slide img {
+    object-fit: cover;
+    object-position: center;
+    background: transparent;
+  }
+
+  /* subcategorías en una tira horizontal */
+  [data-subcats] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  [data-subcats]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-subcats] .chip {
+    flex: none;
+  }
+  .hero-arrow {
+    width: 28px;
+    height: 28px;
+  }
+  .hero-dots {
+    bottom: 8px;
+  }
+
+  /* badges de tiendas de apps sobre fondo oscuro (el logo de Apple es blanco) */
+  .app-badges a {
+    background: #111;
+    border-radius: 8px;
+    padding: 5px 9px;
+    display: inline-flex;
+  }
+  .app-badges img {
+    height: 22px;
+  }
+}
+
+
+
+/* tira de subcategorías */
+.catchips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 0 14px;
+}
+@media (max-width: 900px) {
+  .catchips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .catchips::-webkit-scrollbar {
+    display: none;
+  }
+  .catchips .chip {
+    flex: none;
+  }
+}
+
+/* icono de favoritos visible sobre la burbuja blanca de la tarjeta */
+.pcard .fav img {
+  filter: brightness(0);
+  opacity: 0.45;
+}
+.pcard .fav[data-on='1'] img {
+  filter: invert(13%) sepia(96%) saturate(6000%) hue-rotate(357deg);
+  opacity: 1;
+}
+.pcard .list:empty {
+  text-decoration: none;
+}
