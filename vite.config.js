@@ -103,6 +103,7 @@ export default defineConfig({
         registro: p('cuenta/registro/index.html'),
         checkout: p('checkout.html'),
         order: p('order/index.html'),
+        notFound: p('404.html'),
         legalTerminos: p('legal/terminos/index.html'),
         legalPrivacidad: p('legal/privacidad/index.html'),
         legalAviso: p('legal/aviso-privacidad/index.html'),
@@ -119,4 +120,5 @@ export default defineConfig({
     },
   },
 });
+
 
