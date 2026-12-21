@@ -4,6 +4,8 @@ import { loadHome } from '../data.js';
 import { cardHtml, registerCards, imgUrlFit } from '../catalog.js';
 import { mountShell, mountCookieBar, mountEntryPopup, startCountdown, promoDeadline } from '../shell.js';
 
+const MOBILE_HEROES = ['hero-01.jpg', 'hero-02.jpg', 'hero-03.png', 'hero-04.jpg'];
+
 const BANNERS = [
   ['banner-01.jpg', '/ofertas/'],
   ['banner-02.png', '/categoria/?id=6000000'],
@@ -48,12 +50,13 @@ const carousel = $('[data-hero]');
 if (carousel) {
   const track = $('[data-hero-track]', carousel);
   const dots = $('[data-hero-dots]', carousel);
-  track.innerHTML = BANNERS.map(
-    ([src, href]) =>
-      `<a class="hero-slide" href="${href}"><img src="/assets/img/${src}" alt="Promoción Olímpica" ${
-        src === 'banner-01.jpg' ? 'fetchpriority="high"' : 'loading="lazy"'
-      }></a>`
-  ).join('');
+  track.innerHTML = BANNERS.map(([src, href], i) => {
+    const mobile = MOBILE_HEROES[i % MOBILE_HEROES.length];
+    return `<a class="hero-slide" href="${href}"><picture>
+      <source media="(max-width: 900px)" srcset="/assets/img/${mobile}">
+      <img src="/assets/img/${src}" alt="Promoción Olímpica" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+    </picture></a>`;
+  }).join('');
   let i = 0;
   dots.innerHTML = BANNERS.map((_, n) => `<button type="button" data-dot="${n}" data-on="${n === 0 ? 1 : 0}" aria-label="Ir al banner ${n + 1}"></button>`).join('');
   const go = (n) => {
@@ -180,6 +183,7 @@ const secondMaxi = $('[data-maxi-2]');
 if (secondMaxi) {
   secondMaxi.innerHTML = `<img src="/assets/img/strip-02.png" alt="Descuentos con tarjeta Olímpica" loading="lazy">`;
 }
+
 
 
 

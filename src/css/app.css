@@ -4202,3 +4202,18 @@ ul {
 [hidden] {
   display: none !important;
 }
+
+/* héroes: el original usa piezas verticales propias en móvil */
+.hero-slide picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 900px) {
+  .hero-slide {
+    aspect-ratio: 1125 / 996;
+  }
+  .hero-slide img {
+    object-fit: cover;
+  }
+}
