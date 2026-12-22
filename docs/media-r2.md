@@ -67,8 +67,11 @@ $env:R2_ACCESS_KEY_ID="<Access Key ID>"
 $env:R2_SECRET_ACCESS_KEY="<Secret Access Key>"
 npm run media:seed -- --probe                 # 只验证凭据/权限（秒级）
 npm run media:seed -- --limit 20              # 试 20 个变体
-npm run media:seed -- --concurrency 8         # 全量
+npm run media:seed                            # 全量（默认 420/220/160 ≈ 42.9 万对象）
+npm run media:seed -- --widths all            # 加 900 与购物车 168/96/124（≈128.7 万）
 npm run media:seed -- --check                 # 只统计还缺多少（不上传）
+npm run media:seed -- --list 10               # 列出已上传的对象（S3 ListObjectsV2）
+npm run media:seed -- --dry-run               # 只算数量
 ```
 
 按产品逐张取原图 → `media/<sha256(URL)>.<ext>`；已存在的对象自动跳过，

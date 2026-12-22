@@ -39,11 +39,15 @@ const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.
 export function makeClient({ account, bucket, accessKey, secretKey }) {
   const host = `${account}.r2.cloudflarestorage.com`;
 
-  function sign(method, key, body, contentType) {
+  function sign(method, key, body, contentType, query) {
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
     const dateStamp = amzDate.slice(0, 8);
     const payloadHash = sha256Hex(body || Buffer.alloc(0));
-    const canonicalUri = '/' + [bucket, ...key.split('/')].map(rfc3986).join('/');
+    const segments = key ? [bucket, ...key.split('/')] : [bucket];
+    const canonicalUri = '/' + segments.map(rfc3986).join('/');
+    const canonicalQuery = Object.keys(query || {})
+      .sort()
+      .map((k) => rfc3986(k) + '=' + rfc3986(String(query[k]))).join('&');
     const headers = {
       'content-type': contentType || 'application/octet-stream',
       host,
@@ -53,7 +57,7 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
     const names = Object.keys(headers).sort();
     const canonicalHeaders = names.map((n) => `${n}:${headers[n]}\n`).join('');
     const signedHeaders = names.join(';');
-    const canonicalRequest = [method, canonicalUri, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
+    const canonicalRequest = [method, canonicalUri, canonicalQuery, canonicalHeaders, signedHeaders, payloadHash].join('\n');
     const scope = `${dateStamp}/auto/s3/aws4_request`;
     const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256Hex(canonicalRequest)].join('\n');
     let k = hmac('AWS4' + secretKey, dateStamp);
@@ -78,6 +82,19 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       const res = await fetch(url, { method: 'HEAD', headers });
       if (res.status === 403 || res.status === 401) throw new Error('credenciales rechazadas (403/401): revisa Access Key / Secret y el permiso del token al bucket');
       return res.status === 200;
+    },
+    /** Lista objetos (ListObjectsV2) — para verificar sin wrangler ni rclone */
+    async list(prefix = 'media/', max = 20) {
+      const { url, headers } = sign('GET', '', '', undefined, { 'list-type': '2', prefix, 'max-keys': String(max) });
+      const res = await fetch(url, { headers });
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 200);
+        throw new Error(`list falló: ${res.status} ${detail}`);
+      }
+      const xml = await res.text();
+      const keys = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+      const count = (xml.match(/<KeyCount>(\d+)<\/KeyCount>/) || [])[1] || String(keys.length);
+      return { keys, count: Number(count), isTruncated: /<IsTruncated>true<\/IsTruncated>/.test(xml) };
     },
     async put(key, body, contentType) {
       const type = contentType || TYPE_BY_EXT[key.split('.').pop().toLowerCase()] || 'application/octet-stream';
