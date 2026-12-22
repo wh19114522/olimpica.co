@@ -60,7 +60,21 @@ curl -sI "https://olimpica-co.pages.dev/api/img?src=$(python -c "import urllib.p
 
 三选一，按机型/网速挑：
 
-**① 通过站点预热（最简单，不需要对象存储密钥，可续跑）**
+**① 直灌桶（推荐，不占磁盘、不需要先下载到本地）**
+
+```powershell
+$env:R2_ACCESS_KEY_ID="<Access Key ID>"
+$env:R2_SECRET_ACCESS_KEY="<Secret Access Key>"
+npm run media:seed -- --probe                 # 只验证凭据/权限（秒级）
+npm run media:seed -- --limit 20              # 试 20 个变体
+npm run media:seed -- --concurrency 8         # 全量
+npm run media:seed -- --check                 # 只统计还缺多少（不上传）
+```
+
+按产品逐张取原图 → `media/<sha256(URL)>.<ext>`；已存在的对象自动跳过，
+进度写 `_inspect/media-seed-done.txt`，中断可续跑。
+
+**①-b 通过站点预热（没有 token 时用；需要先绑定 MEDIA）**
 
 ```bash
 npm run media:sync -- --base https://olimpica-co.pages.dev --concurrency 16

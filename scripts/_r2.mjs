@@ -1,0 +1,105 @@
+/**
+ * Cliente mínimo S3 para Cloudflare R2 (firma AWS SigV4 con WebCrypto).
+ * Usado por `r2-upload.mjs` (sube archivos locales) y `r2-seed.mjs`
+ * (trae las imágenes del catálogo y las guarda directo en el bucket).
+ *
+ * Credenciales por variables de entorno:
+ *   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+ *   R2_ACCOUNT_ID (def. a0cda7fea203d85fa222e4bbe2f9f7f4), R2_BUCKET (def. co-olimpica)
+ */
+import crypto from 'node:crypto';
+
+export const TYPE_BY_EXT = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+};
+
+export const EXT_BY_TYPE = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+  'image/svg+xml': 'svg',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+};
+
+const sha256Hex = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
+const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+export function makeClient({ account, bucket, accessKey, secretKey }) {
+  const host = `${account}.r2.cloudflarestorage.com`;
+
+  function sign(method, key, body, contentType) {
+    const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const dateStamp = amzDate.slice(0, 8);
+    const payloadHash = sha256Hex(body || Buffer.alloc(0));
+    const canonicalUri = '/' + [bucket, ...key.split('/')].map(rfc3986).join('/');
+    const headers = {
+      'content-type': contentType || 'application/octet-stream',
+      host,
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+    };
+    const names = Object.keys(headers).sort();
+    const canonicalHeaders = names.map((n) => `${n}:${headers[n]}\n`).join('');
+    const signedHeaders = names.join(';');
+    const canonicalRequest = [method, canonicalUri, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
+    const scope = `${dateStamp}/auto/s3/aws4_request`;
+    const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256Hex(canonicalRequest)].join('\n');
+    let k = hmac('AWS4' + secretKey, dateStamp);
+    k = hmac(k, 'auto');
+    k = hmac(k, 's3');
+    k = hmac(k, 'aws4_request');
+    const signature = crypto.createHmac('sha256', k).update(stringToSign).digest('hex');
+    return {
+      url: `https://${host}${canonicalUri}`,
+      headers: {
+        ...headers,
+        authorization: `AWS4-HMAC-SHA256 Credential=${accessKey}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+      },
+    };
+  }
+
+  return {
+    bucket,
+    host,
+    async head(key) {
+      const { url, headers } = sign('HEAD', key);
+      const res = await fetch(url, { method: 'HEAD', headers });
+      if (res.status === 403 || res.status === 401) throw new Error('credenciales rechazadas (403/401): revisa Access Key / Secret y el permiso del token al bucket');
+      return res.status === 200;
+    },
+    async put(key, body, contentType) {
+      const type = contentType || TYPE_BY_EXT[key.split('.').pop().toLowerCase()] || 'application/octet-stream';
+      const { url, headers } = sign('PUT', key, body, type);
+      const res = await fetch(url, { method: 'PUT', headers, body });
+      if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+    },
+  };
+}
+
+export function clientFromEnv(overrides = {}) {
+  const accessKey = process.env.R2_ACCESS_KEY_ID || '';
+  const secretKey = process.env.R2_SECRET_ACCESS_KEY || '';
+  if (!accessKey || !secretKey) {
+    throw new Error('Faltan R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY (R2 → Manage R2 API Tokens → Object Read & Write, solo bucket co-olimpica).');
+  }
+  return makeClient({
+    account: overrides.account || process.env.R2_ACCOUNT_ID || 'a0cda7fea203d85fa222e4bbe2f9f7f4',
+    bucket: overrides.bucket || process.env.R2_BUCKET || 'co-olimpica',
+    accessKey,
+    secretKey,
+  });
+}
+
+export const sha256HexOf = sha256Hex;

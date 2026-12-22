@@ -23,7 +23,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
+import { clientFromEnv } from './_r2.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name, def = null) => {
@@ -95,7 +95,7 @@ async function main() {
     process.exit(1);
   }
   if (!fs.existsSync(DIR)) {
-    console.error(`No existe la carpeta ${DIR}. Genera primero los archivos con: npm run media:mirror -- --mirror ./media`);
+    console.error(`No existe ${DIR}. Si no quieres llenar el disco, usa la siembra directa: npm run media:seed -- --probe  (o npm run media:mirror para pasar por disco)`);
     process.exit(1);
   }
   const files = fs
@@ -143,3 +143,4 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
