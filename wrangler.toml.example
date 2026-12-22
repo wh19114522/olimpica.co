@@ -1,0 +1,15 @@
+# Copia este archivo como `wrangler.toml` SOLO si vas a desplegar con wrangler
+# o si tu proyecto de Pages está conectado a este repo y el nombre coincide
+# exactamente. Si el proyecto se creó desde el dashboard, añade el binding ahí:
+#   Pages → <proyecto> → Settings → Functions → R2 bucket bindings
+#   Variable name: MEDIA      Bucket: co-olimpica
+#
+# Un `name` equivocado en wrangler.toml hace fallar el deploy automático, por
+# eso este archivo queda como ejemplo y no se usa por defecto.
+name = "olimpica-co"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "co-olimpica"

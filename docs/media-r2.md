@@ -14,16 +14,14 @@
 
 ---
 
-## 1. 创建桶
+## 1. 桶（已建好）
 
-Dashboard：Cloudflare → **R2** → Create bucket → 名称 `olimpica-media` → 区域 Automatic。
-
-命令行等价：
+本项目的桶：**`co-olimpica`**，账户 ID `a0cda7fea203d85fa222e4bbe2f9f7f4`，
+S3 端点 `https://a0cda7fea203d85fa222e4bbe2f9f7f4.r2.cloudflarestorage.com`。
 
 ```bash
-npx wrangler login                     # 首次：浏览器授权
-npx wrangler r2 bucket create olimpica-media
-npx wrangler r2 bucket list
+npx wrangler r2 bucket list          # 确认存在
+npx wrangler r2 bucket create <otro> # 如需再建
 ```
 
 > 桶保持**私有**（默认）。不要开 Public access——公开之后任何人可枚举对象。
@@ -34,19 +32,21 @@ npx wrangler r2 bucket list
 
 **A. Dashboard（不用改仓库）**
 Pages → 你的项目 `olimpica-co` → Settings → Functions → **R2 bucket bindings** → Add：
-Variable name = `MEDIA`，Bucket = `olimpica-media` → Save → **重新部署一次**。
+Variable name = `MEDIA`，Bucket = **`co-olimpica`** → Save → **重新部署一次**。
 
-**B. 仓库里的 `wrangler.toml`（已为你写好）**
+**B. `wrangler.toml`（可选）**
+
+仓库里只有 `wrangler.toml.example`：复制成 `wrangler.toml` 后再改 `name` 为真实项目名。
 
 ```toml
-name = "olimpica-co"
+name = "olimpica-co"          # 必须与 Pages 项目名完全一致，否则自动部署会失败
 pages_build_output_dir = "dist"
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "olimpica-media"
+bucket_name = "co-olimpica"
 ```
 
-`name` 必须和 Pages 项目名一致。若项目是 Dashboard 创建的，用 A 更省事。
+用 Dashboard（A）最稳妥；用 B 的话请先核对项目名。
 
 绑定生效后自检：
 
@@ -81,9 +81,21 @@ npm run media:mirror -- --mirror ./media --concurrency 24
 ```bash
 rclone config create r2 s3 provider=Cloudflare \
   access_key_id=<ACCESS_KEY> secret_access_key=<SECRET_KEY> \
-  endpoint=https://<ACCOUNT_ID>.r2.cloudflarestorage.com region=auto
-rclone copy ./media r2:olimpica-media/media --transfers 32 --checkers 32 --fast-list
-rclone size r2:olimpica-media
+  endpoint=https://a0cda7fea203d85fa222e4bbe2f9f7f4.r2.cloudflarestorage.com region=auto
+rclone copy ./media r2:co-olimpica/media --transfers 32 --checkers 32 --fast-list
+rclone size r2:co-olimpica
+```
+
+**②-b 直接 S3 上传（本仓库自带，无需 rclone / wrangler）**
+
+在 Dashboard → R2 → Manage R2 API Tokens 建一个 **Object Read & Write**、仅限 `co-olimpica` 的令牌，然后：
+
+```powershell
+$env:R2_ACCESS_KEY_ID="<Access Key ID>"
+$env:R2_SECRET_ACCESS_KEY="<Secret Access Key>"
+npm run media:upload -- --check        # 先看缺多少（HEAD 探测，不上传）
+npm run media:upload -- --concurrency 16
+```
 ```
 
 > 文件名就是 `sha256(完整URL).扩展名`，和 Worker 里的 key 规则一致；
@@ -92,7 +104,7 @@ rclone size r2:olimpica-media
 **③ 单个文件（调试用）**
 
 ```bash
-npx wrangler r2 object put olimpica-media/media/<hash>.jpg --file=./media/<hash>.jpg
+npx wrangler r2 object put co-olimpica/media/<hash>.jpg --file=./media/<hash>.jpg
 ```
 
 ## 4. 验证
@@ -100,7 +112,7 @@ npx wrangler r2 object put olimpica-media/media/<hash>.jpg --file=./media/<hash>
 ```bash
 # 页面不再请求品牌 CDN（浏览器 Network 里应只剩本站 + /api/img）
 curl -sI "https://olimpica-co.pages.dev/api/img?src=…" | grep -Ei 'x-media-source|cache-control|content-type'
-npx wrangler r2 object list olimpica-media --prefix media/ | head
+npx wrangler r2 object list co-olimpica --prefix media/ | head
 ```
 
 前端侧（关键指标）：`document.querySelectorAll('img').filter(i=>!i.naturalWidth).length === 0`。
@@ -144,4 +156,4 @@ R2 桶 → Settings → **Public access → Custom domain** → `media.你的域
 - 桶私有 + `/api/img` 白名单（`olimpica.*`、`mercadolibre`、`colgate`、`hp`）＝ 不会变成公开图床。
 - 不要把 R2 的 S3 密钥写进仓库；只放 Cloudflare 环境变量/Secret。
 - `_inspect/media-done.txt` 与 `media/` 已加入 `.gitignore`。
-- 清空重来：`npx wrangler r2 bucket delete olimpica-media`（注意会断掉已缓存对象的持久层，边缘缓存仍会临时兜底）。
+- 清空重来：`npx wrangler r2 bucket delete co-olimpica`（注意会断掉已缓存对象的持久层，边缘缓存仍会临时兜底）。
