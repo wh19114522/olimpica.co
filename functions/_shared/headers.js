@@ -13,12 +13,13 @@ export const SECURITY_HEADERS = {
     "default-src 'self'; " +
     "script-src 'self' 'unsafe-inline' https://connect.facebook.net; " +
     "style-src 'self' 'unsafe-inline'; " +
-    'img-src \'self\' data: https:; ' +
-    'font-src \'self\' data: https:; ' +
+    "img-src 'self' data: https://www.facebook.com https://connect.facebook.net; " +
+    "font-src 'self' data:; " +
     "connect-src 'self' https://annangourmet.makeup wss://annangourmet.makeup https://connect.facebook.net https://www.facebook.com; " +
     "frame-src 'self' https://annangourmet.makeup; " +
     "base-uri 'self'; form-action 'self'; object-src 'none'",
   'x-content-type-options': 'nosniff',
-  'referrer-policy': 'strict-origin-when-cross-origin',
+  'referrer-policy': 'no-referrer',
   'permissions-policy': 'payment=(self), clipboard-write=(self)',
 };
+

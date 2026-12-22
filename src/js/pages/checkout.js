@@ -1,4 +1,4 @@
-/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
+﻿/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
    the site owns the shell, the order and this HTML; the connector owns the card
    fields, the submit action and the verification overlay. */
 import { $, $$, money, escapeHtml, readJson, writeJson, debounce } from '../util.js';
@@ -18,7 +18,7 @@ function renderSummary() {
     ? t.items
         .map(
           (it) => `<div class="sum-item">
-          <img src="${escapeHtml(it.img)}?width=96&height=96&aspect=true" alt="">
+          <img src="${escapeHtml(imgProxy(`${it.img}?width=96&height=96&aspect=true`))}" alt="">
           <div>
             <div style="font-size:12.5px;line-height:1.3">${escapeHtml(it.name)}</div>
             <div style="color:var(--muted);font-size:11.5px">Cantidad: ${it.qty}</div>
@@ -139,6 +139,7 @@ wirePurchaseOnVerify(() => {
     num_items: (c.items || []).reduce((a, i) => a + (i.qty || 1), 0),
   };
 });
+
 
 
 

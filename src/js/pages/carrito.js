@@ -41,7 +41,7 @@ function render() {
         ${t.items
           .map(
             (it) => `<div class="citem" style="grid-template-columns:84px minmax(0,1fr) auto">
-            <img src="${escapeHtml(it.img)}?width=168&height=168&aspect=true" alt="">
+            <img src="${escapeHtml(imgProxy(`${it.img}?width=168&height=168&aspect=true`))}" alt="">
             <div>
               <div class="cn" style="font-size:14px">${escapeHtml(it.name)}</div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px">${escapeHtml(it.brand || 'Olímpica')}</div>
@@ -118,6 +118,7 @@ function render() {
 
 
 }
+
 
 
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * GET /api/reviews?id=<productId>
  *
  * Devuelve la calificación REAL del producto según la app
@@ -37,6 +37,11 @@ function gqlUrl(operationName, hash, productId) {
 }
 
 export const onRequestGet = async ({ request }) => {
+  const cache = caches.default;
+  const cacheKey = new Request(request.url, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
   const id = new URL(request.url).searchParams.get('id') || '';
   if (!/^\d{1,20}$/.test(id)) {
     return new Response(JSON.stringify({ total: 0, average: 0, stars: null }), { status: 200, headers: HEADERS });
@@ -55,7 +60,7 @@ export const onRequestGet = async ({ request }) => {
     if (!avg || !total) {
       return new Response(JSON.stringify({ ...empty, total }), { status: 200, headers: HEADERS });
     }
-    return new Response(
+    const payload = 
       JSON.stringify({
         productId: id,
         total,
@@ -67,10 +72,12 @@ export const onRequestGet = async ({ request }) => {
           2: Number(avg.starsTwo) || 0,
           1: Number(avg.starsOne) || 0,
         },
-      }),
-      { status: 200, headers: HEADERS }
-    );
+      });
+    const res = new Response(payload, { status: 200, headers: { ...HEADERS, 'cache-control': 'public, max-age=21600' } });
+    await cache.put(cacheKey, res.clone());
+    return res;
   } catch {
     return new Response(JSON.stringify(empty), { status: 200, headers: HEADERS });
   }
 };
+

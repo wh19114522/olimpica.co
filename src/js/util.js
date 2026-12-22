@@ -130,3 +130,16 @@ export function slugify(s) {
 export function nav(href) {
   location.href = href;
 }
+
+/* ------------------------------------------------------------------ imágenes
+ * Cualquier imagen externa se sirve por /api/img (proxy propio) para que el
+ * navegador nunca contacte el CDN de la tienda original y no le mande Referer.
+ * Devuelve la misma imagen, así que el diseño no cambia.
+ */
+const PROXY_HOST = /^https?:\/\/(olimpica\.vteximg\.com\.br|olimpica\.vtexassets\.com|qaolimpica\.vtexassets\.com|articulo\.mercadolibre\.com\.co|articulo\.mercadolibre\.com\.mx|www\.colgatepalmolive\.com|www\.hp\.com)\//i;
+
+export function imgProxy(src) {
+  const s = String(src == null ? '' : src);
+  if (!PROXY_HOST.test(s)) return s;
+  return '/api/img?src=' + encodeURIComponent(s);
+}

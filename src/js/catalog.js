@@ -1,5 +1,5 @@
-﻿/* Product card rendering + shared catalog behaviours. */
-import { $, $$, money, escapeHtml, unitPrice, discountPct, readJson, writeJson } from './util.js';
+/* Product card rendering + shared catalog behaviours. */
+import { $, $$, money, escapeHtml, unitPrice, discountPct, readJson, writeJson, imgProxy } from './util.js';
 import { addItem, totals } from './cart.js';
 import { trackAddToCart } from './analytics.js';
 import { toast } from './shell.js';
@@ -10,14 +10,14 @@ const registry = new Map();
 export function imgUrl(src, w = 300) {
   if (!src) return '/assets/img/grid-ofertas.png';
   const base = String(src).startsWith('http') ? String(src) : IMG + String(src);
-  return base + (base.includes('?') ? '&' : '?') + `width=${Math.round(w)}&height=${Math.round(w)}&aspect=true`;
+  return imgProxy(base + (base.includes('?') ? '&' : '?') + `width=${Math.round(w)}&height=${Math.round(w)}&aspect=true`);
 }
 
 /** product photos need the full frame (no crop), so cards use width only */
 export function imgUrlFit(src, w = 480) {
   if (!src) return '/assets/img/grid-ofertas.png';
   const base = String(src).startsWith('http') ? String(src) : IMG + String(src);
-  return base + (base.includes('?') ? '&' : '?') + `width=${Math.round(w)}`;
+  return imgProxy(base + (base.includes('?') ? '&' : '?') + `width=${Math.round(w)}`);
 }
 
 export function normalizeCard(raw) {
@@ -214,4 +214,5 @@ export function setQueryParam(key, value) {
   else url.searchParams.set(key, value);
   history.replaceState(null, '', url.pathname + url.search);
 }
+
 

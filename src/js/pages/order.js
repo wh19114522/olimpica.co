@@ -1,5 +1,5 @@
-/* Order success page: /order/<order_number> */
-import { $, money, escapeHtml, readJson, writeJson, formatDate } from '../util.js';
+﻿/* Order success page: /order/<order_number> */
+import { $, money, escapeHtml, readJson, writeJson, formatDate, imgProxy } from '../util.js';
 import { getCart, totals, clearCart } from '../cart.js';
 import { mountShell, mountCookieBar, STATE } from '../shell.js';
 
@@ -52,7 +52,7 @@ host.innerHTML = `
               ${order.items
                 .map(
                   (it) => `<div class="sum-item">
-                  <img src="${escapeHtml(it.img)}?width=96&height=96&aspect=true" alt="">
+                  <img src="${escapeHtml(imgProxy(`${it.img}?width=96&height=96&aspect=true`))}" alt="">
                   <div><div style="font-size:12.5px;line-height:1.3">${escapeHtml(it.name)}</div>
                   <div style="color:var(--muted);font-size:11.5px">Cantidad: ${it.qty}</div></div>
                   <b>${money(it.price * it.qty)}</b>
@@ -83,3 +83,4 @@ host.innerHTML = `
       <a class="btn btn-ghost btn-block" href="/cuenta/" style="margin-top:8px">Ver mis pedidos</a>
     </div>
   </div>`;
+

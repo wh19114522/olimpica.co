@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /** Download the static brand/marketing assets the clone needs into public/assets/img. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -121,7 +121,7 @@ await Promise.all(
       let saved = false;
       for (const url of urls) {
         try {
-          const r = await fetch(url, { headers: { 'user-agent': UA, referer: 'https://www.olimpica.com/' } });
+          const r = await fetch(url, { headers: { 'user-agent': UA } });
           if (!r.ok) continue;
           const buf = Buffer.from(await r.arrayBuffer());
           if (buf.length < 120) continue;
@@ -137,3 +137,4 @@ await Promise.all(
 );
 console.log(`downloaded ${ok}/${ok + failed.length}`);
 if (failed.length) console.log('FAILED:', failed.join(', '));
+

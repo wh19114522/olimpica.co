@@ -45,6 +45,32 @@ function apiDevServer() {
         else if (url.startsWith('/order/')) req.url = '/order/index.html' + (req.url.split('?')[1] ? '?' + req.url.split('?')[1] : '');
         next();
       });
+      server.middlewares.use('/api/img', async (req, res) => {
+        const ALLOWED = new Set(['olimpica.vteximg.com.br', 'olimpica.vtexassets.com', 'qaolimpica.vtexassets.com', 'articulo.mercadolibre.com.co', 'articulo.mercadolibre.com.mx', 'www.colgatepalmolive.com', 'www.hp.com']);
+        try {
+          const target = new URL(new URL(req.url, 'http://127.0.0.1').searchParams.get('src') || '');
+          if (target.protocol !== 'https:' || !ALLOWED.has(target.hostname)) {
+            res.writeHead(403, { 'content-type': 'text/plain' });
+            return res.end('host no permitido');
+          }
+          const up = await fetch(target.toString(), { headers: { accept: 'image/*' } });
+          if (!up.ok) {
+            res.writeHead(up.status === 404 ? 404 : 502, { 'content-type': 'text/plain' });
+            return res.end('upstream ' + up.status);
+          }
+          const buf = Buffer.from(await up.arrayBuffer());
+          res.writeHead(200, {
+            'content-type': up.headers.get('content-type') || 'image/jpeg',
+            'content-length': buf.length,
+            'cache-control': 'public, max-age=31536000, immutable',
+            'referrer-policy': 'no-referrer',
+          });
+          res.end(buf);
+        } catch {
+          res.writeHead(400, { 'content-type': 'text/plain' });
+          res.end('src inválida');
+        }
+      });
       server.middlewares.use('/api/reviews', async (req, res) => {
         try {
           const out = await reviewsHandler({ request: new Request(new URL(req.url, 'http://127.0.0.1')) });
@@ -132,6 +158,7 @@ export default defineConfig({
     },
   },
 });
+
 
 
 

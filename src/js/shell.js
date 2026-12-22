@@ -1,4 +1,4 @@
-/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
+﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
 import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
@@ -30,11 +30,11 @@ function topbar() {
   <div class="topbar">
     <div class="topbar-in">
       <a href="/" aria-label="Olímpica"><img src="/assets/img/brand-olimpica.svg" alt="Olímpica"></a>
-      <a href="https://bancoserfinanza.com/" target="_blank" rel="noopener" aria-label="Banco Serfinanza"><img src="/assets/img/brand-serifinanza.svg" alt="Banco Serfinanza"></a>
-      <a href="https://viajarolimpica.com/" target="_blank" rel="noopener" aria-label="Viajar Olímpica"><img src="/assets/img/brand-viajes.svg" alt="Viajar Olímpica"></a>
-      <a href="https://www.olimpica.com/junior" target="_blank" rel="noopener" class="tall" aria-label="Junior Tienda Oficial"><img src="/assets/img/brand-junior.svg" alt="Junior"></a>
-      <a href="https://www.droguerialaeconomia.com/" target="_blank" rel="noopener" aria-label="Droguería La Economía"><img src="/assets/img/brand-la-economia.svg" alt="La Economía"></a>
-      <a href="https://tiendasisimo.com/" target="_blank" rel="noopener" aria-label="Tienda Ísimo"><img src="/assets/img/brand-isimo.svg" alt="Ísimo"></a>
+      <a href="https://bancoserfinanza.com/" target="_blank" rel="noopener noreferrer" aria-label="Banco Serfinanza"><img src="/assets/img/brand-serifinanza.svg" alt="Banco Serfinanza"></a>
+      <a href="https://viajarolimpica.com/" target="_blank" rel="noopener noreferrer" aria-label="Viajar Olímpica"><img src="/assets/img/brand-viajes.svg" alt="Viajar Olímpica"></a>
+      <a href="https://www.olimpica.com/junior" target="_blank" rel="noopener noreferrer" class="tall" aria-label="Junior Tienda Oficial"><img src="/assets/img/brand-junior.svg" alt="Junior"></a>
+      <a href="https://www.droguerialaeconomia.com/" target="_blank" rel="noopener noreferrer" aria-label="Droguería La Economía"><img src="/assets/img/brand-la-economia.svg" alt="La Economía"></a>
+      <a href="https://tiendasisimo.com/" target="_blank" rel="noopener noreferrer" aria-label="Tienda Ísimo"><img src="/assets/img/brand-isimo.svg" alt="Ísimo"></a>
     </div>
   </div>`;
 }
@@ -181,17 +181,17 @@ export function footerHtml() {
         <div>
           <h4>Descarga nuestra aplicación</h4>
           <div class="app-badges">
-            <a href="https://play.google.com/store/search?q=olimpica&c=apps" target="_blank" rel="noopener"><img src="/assets/img/app-google-play.svg" alt="Google Play"></a>
-            <a href="https://apps.apple.com/co/search?term=olimpica" target="_blank" rel="noopener"><img src="/assets/img/app-apple.svg" alt="App Store"></a>
+            <a href="https://play.google.com/store/search?q=olimpica&c=apps" target="_blank" rel="noopener noreferrer"><img src="/assets/img/app-google-play.svg" alt="Google Play"></a>
+            <a href="https://apps.apple.com/co/search?term=olimpica" target="_blank" rel="noopener noreferrer"><img src="/assets/img/app-apple.svg" alt="App Store"></a>
           </div>
         </div>
         <div>
           <h4>Síguenos en redes sociales</h4>
           <div class="social">
-            <a href="https://www.facebook.com/SupertiendaOlimpica" target="_blank" rel="noopener" aria-label="Facebook">f</a>
-            <a href="https://www.instagram.com/supertiendasolimpica/" target="_blank" rel="noopener" aria-label="Instagram">ig</a>
-            <a href="https://twitter.com/olimpicaSA" target="_blank" rel="noopener" aria-label="X">X</a>
-            <a href="https://www.youtube.com/channel/UCkD9Zd_ih6oH-j9nz3_oDmw" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+            <a href="https://www.facebook.com/SupertiendaOlimpica" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+            <a href="https://www.instagram.com/supertiendasolimpica/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">ig</a>
+            <a href="https://twitter.com/olimpicaSA" target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+            <a href="https://www.youtube.com/channel/UCkD9Zd_ih6oH-j9nz3_oDmw" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
           </div>
         </div>
         <div>
@@ -564,7 +564,7 @@ export function paintCart() {
   body.innerHTML = t.items
     .map(
       (it) => `<div class="citem">
-        <img src="${escapeHtml(it.img)}?width=124&height=124&aspect=true" alt="" loading="lazy">
+        <img src="${escapeHtml(imgProxy(`${it.img}?width=124&height=124&aspect=true`))}" alt="" loading="lazy">
         <div>
           <div class="cn">${escapeHtml(it.name)}</div>
           <div class="cp">${money(it.price)}</div>
@@ -731,6 +731,8 @@ export function promoDeadline() {
   writeJson(POPUP_KEY, { deadline: d, seen: 0 });
   return d;
 }
+
+
 
 
 
