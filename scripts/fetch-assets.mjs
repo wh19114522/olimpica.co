@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /** Download the static brand/marketing assets the clone needs into public/assets/img. */
 import fs from 'node:fs';
 import path from 'node:path';

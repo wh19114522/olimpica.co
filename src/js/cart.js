@@ -1,4 +1,4 @@
-﻿/* Cart state: localStorage + a compact `bp_cart` cookie for /api/cart. */
+/* Cart state: localStorage + a compact `bp_cart` cookie for /api/cart. */
 
 const KEY = 'olimpica.cart.v1';
 const COOKIE = 'bp_cart';

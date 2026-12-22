@@ -1,4 +1,4 @@
-﻿/* Static catalog access — every dataset is a plain JSON file served from /data. */
+/* Static catalog access — every dataset is a plain JSON file served from /data. */
 
 const SHARDS = 197;
 const mem = new Map();

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Olímpica catalog crawler → raw JSONL cache + dist-ready data files.
  *

@@ -1,4 +1,4 @@
-﻿/* Product detail page. */
+/* Product detail page. */
 import { $, $$, money, escapeHtml, unitPrice, discountPct, starsHtml, qs, readJson } from '../util.js';
 import { loadProduct, loadCat } from '../data.js';
 import { imgUrl, imgUrlFit, cardHtml, registerCards, toggleFavorite, favorites } from '../catalog.js';

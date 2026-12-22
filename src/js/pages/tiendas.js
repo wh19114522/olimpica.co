@@ -1,4 +1,4 @@
-﻿/* Tiendas: replica la página "Nuestras tiendas" del sitio original.
+/* Tiendas: replica la página "Nuestras tiendas" del sitio original.
    Los datos por tienda no son públicos (Master Data responde 403 y la lista
    vive en la app de geolocalización), así que aquí se muestran los datos
    agregados reales y el buscador por ciudad enlaza al localizador oficial. */

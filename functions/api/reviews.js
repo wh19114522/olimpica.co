@@ -1,4 +1,4 @@
-﻿/**
+/**
  * GET /api/reviews?id=<productId>
  *
  * Devuelve la calificación REAL del producto según la app

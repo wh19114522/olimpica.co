@@ -1,4 +1,4 @@
-﻿/* Home page. */
+/* Home page. */
 import { $, $$, escapeHtml, debounce } from '../util.js';
 import { loadHome } from '../data.js';
 import { cardHtml, registerCards, imgUrlFit } from '../catalog.js';

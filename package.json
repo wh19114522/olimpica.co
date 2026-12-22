@@ -11,9 +11,12 @@
     "build": "vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "scrape": "node scripts/scrape.mjs",
-    "assets": "node scripts/fetch-assets.mjs"
+    "assets": "node scripts/fetch-assets.mjs",
+    "media:sync": "node scripts/media-sync.mjs",
+    "media:mirror": "node scripts/media-sync.mjs --mirror ./media"
   },
   "devDependencies": {
     "vite": "^5.4.11"
   }
 }
+

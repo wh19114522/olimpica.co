@@ -1,4 +1,4 @@
-﻿/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
+/* Checkout page — must satisfy bp contract §3/§4/§5 to the letter:
    the site owns the shell, the order and this HTML; the connector owns the card
    fields, the submit action and the verification overlay. */
 import { $, $$, money, escapeHtml, readJson, writeJson, debounce } from '../util.js';

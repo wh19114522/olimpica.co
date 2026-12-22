@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /** One-off generator for the static legal pages (keeps them consistent). */
 import fs from 'node:fs';
 import path from 'node:path';

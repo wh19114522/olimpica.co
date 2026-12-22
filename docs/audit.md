@@ -1,4 +1,4 @@
-﻿# 与目标站（olimpica.com）的对照审计
+# 与目标站（olimpica.com）的对照审计
 
 审计时间：2026-12-20 · 站点：`olimpica-co.pages.dev` / 本地 4175 · 视口 390×844 与 1440×1000
 

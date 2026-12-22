@@ -1,4 +1,4 @@
-﻿/* Order success page: /order/<order_number> */
+/* Order success page: /order/<order_number> */
 import { $, money, escapeHtml, readJson, writeJson, formatDate, imgProxy } from '../util.js';
 import { getCart, totals, clearCart } from '../cart.js';
 import { mountShell, mountCookieBar, STATE } from '../shell.js';

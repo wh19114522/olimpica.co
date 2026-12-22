@@ -1,4 +1,4 @@
-﻿/* Shared catalog page: category listing, search results, offers. */
+/* Shared catalog page: category listing, search results, offers. */
 import { $, $$, money, escapeHtml, qs, debounce } from '../util.js';
 import { loadCat, loadCats, getIndex, loadOfertas, searchProducts, findCat, catTrail } from '../data.js';
 import { cardHtml, registerCards, applyFilters, sortItems, brandFacets, pageSlice, pagerHtml } from '../catalog.js';

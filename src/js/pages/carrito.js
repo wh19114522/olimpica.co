@@ -1,4 +1,4 @@
-﻿/* Cart page. */
+/* Cart page. */
 import { $, $$, money, escapeHtml } from '../util.js';
 import { getCart, totals, setQty, removeItem, setDelivery, onChange } from '../cart.js';
 import { mountShell, mountCookieBar, toast, STATE } from '../shell.js';

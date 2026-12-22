@@ -5,3 +5,7 @@ _inspect/
 *.log
 .DS_Store
 Thumbs.db
+
+# medios locales para subir a R2 (no se versionan)
+media/
+_inspect/media-done.txt

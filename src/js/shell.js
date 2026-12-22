@@ -1,4 +1,4 @@
-﻿/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
+/* Header / nav / mega menu / cart drawer / footer / cookie bar / entry popup. */
 import { $, $$, money, escapeHtml, debounce, readJson, writeJson } from './util.js';
 import { getCart, totals, addItem, setQty, removeItem, onChange } from './cart.js';
 import { loadCats, getIndex, searchProducts } from './data.js';
