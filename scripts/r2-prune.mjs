@@ -39,7 +39,7 @@ const SLEEP = Math.max(0, Number(flag('--sleep', 100)) || 0);
 const PREFIX = 'media/';
 
 /* anchos que llegaron a sembrarse en algún momento */
-const WIDTHS = [420, 220, 160, 900, 300, 168, 96, 124, 480, 700];
+const WIDTHS = [96, 124, 160, 168, 220, 240, 300, 320, 360, 400, 420, 480, 500, 600, 640, 700, 800, 900, 1000, 1200];
 const BOX = new Set([168, 96, 124, 300]);
 
 const stripParams = (u) => {
@@ -195,3 +195,4 @@ main().catch((e) => {
   console.error('ERROR:', e.message);
   process.exit(1);
 });
+

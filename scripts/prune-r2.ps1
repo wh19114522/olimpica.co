@@ -52,7 +52,7 @@ if (-not $Force) {
 
 Write-Host ''
 Write-Host '== 3/3 Renombrando y borrando ==' -ForegroundColor Cyan
-node .\scripts\r2-prune.mjs --rekey --yes --concurrency 4 --sleep 100
+node .\scripts\r2-prune.mjs --rekey --yes --concurrency 8 --sleep 50
 if ($LASTEXITCODE -ne 0) { throw 'La operacion termino con error.' }
 
 Write-Host ''
