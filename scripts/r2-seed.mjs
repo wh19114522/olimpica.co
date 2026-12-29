@@ -4,8 +4,7 @@
  *
  *   npm run media:seed -- --probe                 # valida credenciales (segundos)
  *   npm run media:seed -- --limit 20              # prueba con 20 variantes
- *   npm run media:seed                            # tamaños de listado (420/220/160)
- *   npm run media:seed -- --widths all            # añade 900 y las de carrito (168/96/124)
+ *   npm run media:seed                            # 1 objeto por imagen (≈143 000)
  *   npm run media:seed -- --check                 # solo informa (HEAD, no sube)
  *   npm run media:seed -- --dry-run               # cuenta variantes y sale
  *   npm run media:seed -- --list 10               # lista objetos ya subidos
@@ -32,21 +31,14 @@ const PROBE = Boolean(flag('--probe', false));
 const LIST = flag('--list', null);
 const PRODUCTS = Number(flag('--products', 0)) || 0;
 
-/* tamaños que realmente pide el front:
-   420 tarjetas · 220 burbujas del home · 160 miniaturas del detalle
-   900 imagen grande del detalle · 168/96/124 carrito, checkout y pedido */
-const WIDTH_SETS = {
-  list: [420, 220, 160],
-  all: [420, 220, 160, 900, 168, 96, 124],
-};
-const rawWidths = String(flag('--widths', 'list'));
-const WIDTHS = WIDTH_SETS[rawWidths] || rawWidths.split(',').map(Number).filter(Boolean);
-const BOX_WIDTHS = new Set([168, 96, 124, 300]); // estas se piden con height+aspect
-
 const DONE = path.join('_inspect', 'media-seed-done.txt');
 const IMG_HOST =
   /^https?:\/\/(olimpica\.vteximg\.com\.br|olimpica\.vtexassets\.com|qaolimpica\.vtexassets\.com|articulo\.mercadolibre\.com\.co|articulo\.mercadolibre\.com\.mx|www\.colgatepalmolive\.com|www\.hp\.com)\//i;
 
+/**
+ * Una sola URL por imagen: el CDN original ignora width/height/aspect (mismos
+ * bytes), así que sembrar variantes solo duplicaba almacenamiento ×10.
+ */
 function variants() {
   const urls = new Set();
   let products = 0;
@@ -57,17 +49,16 @@ function variants() {
       products++;
       for (const src of data[id].im || []) {
         if (!IMG_HOST.test(src)) continue;
-        for (const w of WIDTHS) {
-          const sep = src.includes('?') ? '&' : '?';
-          urls.add(`${src}${sep}width=${w}`);
-          if (BOX_WIDTHS.has(w)) urls.add(`${src}${sep}width=${w}&height=${w}&aspect=true`);
-        }
+        try {
+          const u = new URL(src);
+          for (const p of ['width', 'height', 'aspect']) u.searchParams.delete(p);
+          urls.add(u.toString());
+        } catch {}
       }
     }
   }
   return [...urls];
 }
-
 async function pool(items, size, worker, label = '') {
   let i = 0;
   const stats = { done: 0, skipped: 0, failed: 0, bytes: 0 };
@@ -125,7 +116,7 @@ async function main() {
   const all = variants();
   const todo = LIMIT ? all.slice(0, LIMIT) : all;
   console.log(
-    `tamaños=${WIDTHS.join('/')} · variantes totales=${all.length} · a procesar=${todo.length} · concurrencia=${CONCURRENCY}` +
+    `tamaños=deduplicado (1 por imagen) · imágenes=${all.length} · a procesar=${todo.length} · concurrencia=${CONCURRENCY}` +
       (CHECK_ONLY ? ' · modo CHECK (no sube)' : '')
   );
   if (DRY_RUN) {
@@ -168,3 +159,6 @@ main().catch((e) => {
   console.error('ERROR:', e.message);
   process.exit(1);
 });
+
+
+

@@ -51,10 +51,11 @@ function collectUrls() {
     for (const id of Object.keys(data)) {
       for (const src of data[id].im || []) {
         if (!IMG_HOST.test(src)) continue;
-        for (const w of WIDTHS) {
-          set.add(withQuery(src, `width=${w}`));
-          set.add(withQuery(src, `width=${w}&height=${w}&aspect=true`));
-        }
+        try {
+          const u = new URL(src);
+          for (const p of ['width', 'height', 'aspect']) u.searchParams.delete(p);
+          set.add(u.toString());
+        } catch {}
       }
     }
   }
@@ -125,3 +126,4 @@ await pool(todo, CONCURRENCY, async (src) => {
 
 out.end();
 console.log('listo:', DONE_FILE);
+

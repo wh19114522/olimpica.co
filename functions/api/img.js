@@ -2,18 +2,18 @@
  * GET /api/img?src=<url codificada>
  *
  * Capa de medios del sitio. El navegador del visitante solo habla con este
- * dominio: nunca con el CDN de la tienda original (sin hotlink, sin Referer,
- * sin exponer nuestro dominio en logs ajenos).
+ * dominio: nunca con el CDN de la tienda original (sin hotlink, sin Referer).
  *
  * Orden de resolución:
- *   1. caché del edge (Cache API)      → instantáneo
- *   2. bucket R2 (binding MEDIA)       → si ya se descargó alguna vez
- *   3. CDN de origen                   → solo la primera vez; se guarda en R2
+ *   1. caché del edge (Cache API)
+ *   2. bucket R2 (binding MEDIA)
+ *   3. CDN de origen  → solo la primera vez; se guarda en R2
  *
- * Si el proyecto no tiene el binding MEDIA configurado, sigue funcionando
- * igual que antes (edge + origen), así que el sitio no depende de R2 para
- * arrancar. La clave es el SHA-256 de la URL completa (incluye parámetros de
- * tamaño), de modo que cada variante servida queda idéntica píxel a píxel.
+ * IMPORTANTE (deduplicación): el CDN original ignora `width/height/aspect`
+ * —devuelve exactamente los mismos bytes—, así que la clave de R2 se calcula
+ * sobre la URL **canónica** (sin esos parámetros). Resultado: una sola copia
+ * por imagen en vez de una por cada tamaño que pida el CSS.
+ * El navegador escala igual que antes: los píxeles servidos son idénticos.
  */
 
 const ALLOWED = new Set([
@@ -25,6 +25,9 @@ const ALLOWED = new Set([
   'www.colgatepalmolive.com',
   'www.hp.com',
 ]);
+
+/** parámetros que no cambian los bytes: no entran en la clave de R2 */
+const VOLATILE_PARAMS = ['width', 'height', 'aspect'];
 
 const IMMUTABLE = {
   'cache-control': 'public, max-age=31536000, stale-while-revalidate=86400',
@@ -41,9 +44,14 @@ const fail = (status, message) =>
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
   });
 
-/** sha256 hex (WebCrypto disponible en Workers y en Node 22) */
-async function keyFor(src) {
-  const data = new TextEncoder().encode(src);
+export function canonicalUrl(src) {
+  const u = new URL(src);
+  for (const p of VOLATILE_PARAMS) u.searchParams.delete(p);
+  return u.toString();
+}
+
+async function keyFor(canonical) {
+  const data = new TextEncoder().encode(canonical);
   const buf = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -51,23 +59,24 @@ async function keyFor(src) {
 export const onRequestGet = async (context) => {
   const { request, env, waitUntil } = context;
 
-  let target;
+  let raw;
   try {
-    target = new URL(new URL(request.url).searchParams.get('src') || '');
+    raw = new URL(new URL(request.url).searchParams.get('src') || '');
   } catch {
     return fail(400, 'src inválida');
   }
-  if (target.protocol !== 'https:' || !ALLOWED.has(target.hostname)) return fail(403, 'host no permitido');
+  if (raw.protocol !== 'https:' || !ALLOWED.has(raw.hostname)) return fail(403, 'host no permitido');
+
+  const canonical = canonicalUrl(raw.toString());
 
   const edge = caches.default;
   const edgeKey = new Request(new URL(request.url).toString(), { method: 'GET' });
   const edgeHit = await edge.match(edgeKey);
   if (edgeHit) return edgeHit;
 
-  const hash = await keyFor(target.toString());
+  const hash = await keyFor(canonical);
   const bucket = env && env.MEDIA;
 
-  /* 2) R2: ya descargado antes */
   if (bucket) {
     for (const ext of Object.values(EXT)) {
       const obj = await bucket.get(`media/${hash}.${ext}`);
@@ -86,10 +95,9 @@ export const onRequestGet = async (context) => {
     }
   }
 
-  /* 3) origen: primera descarga, se guarda en R2 para la próxima */
   let upstream;
   try {
-    upstream = await fetch(target.toString(), {
+    upstream = await fetch(canonical, {
       headers: { accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8' },
       // el runtime de Workers no añade Referer a las subpeticiones
     });

@@ -129,6 +129,25 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       } while (token);
       return { objects, bytes };
     },
+    /** Una página de ListObjectsV2 con tamaños: { items:[{key,size}], nextToken } */
+    async listPage(prefix = '', token = null, max = 1000) {
+      const query = { 'list-type': '2', 'max-keys': String(max) };
+      if (prefix) query.prefix = prefix;
+      if (token) query['continuation-token'] = token;
+      const { url, headers } = sign('GET', '', '', undefined, query);
+      const res = await fetch(url, { headers });
+      if (!res.ok) throw new Error('list ' + res.status + ': ' + (await res.text()).slice(0, 160));
+      const xml = await res.text();
+      const items = [...xml.matchAll(/<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)].map((m) => ({ key: m[1], size: Number(m[2]) }));
+      const nextToken = (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] || null;
+      return { items, nextToken };
+    },
+    /** Borra un objeto (DeleteObject no se cobra) */
+    async remove(key) {
+      const { url, headers } = sign('DELETE', key);
+      const res = await fetch(url, { method: 'DELETE', headers });
+      if (!(res.ok || res.status === 404)) throw new Error('delete ' + res.status + ': ' + (await res.text()).slice(0, 160));
+    },
     async put(key, body, contentType) {
       const type = contentType || TYPE_BY_EXT[key.split('.').pop().toLowerCase()] || 'application/octet-stream';
       const { url, headers } = sign('PUT', key, body, type);
@@ -153,4 +172,5 @@ export function clientFromEnv(overrides = {}) {
 }
 
 export const sha256HexOf = sha256Hex;
+
 
