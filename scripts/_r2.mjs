@@ -36,10 +36,12 @@ const sha256Hex = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
 const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
+const escapeXml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function makeClient({ account, bucket, accessKey, secretKey }) {
   const host = `${account}.r2.cloudflarestorage.com`;
 
-  function sign(method, key, body, contentType, query, rootLevel, bucketOverride) {
+  function sign(method, key, body, contentType, query, rootLevel, bucketOverride, extraHeaders) {
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
     const dateStamp = amzDate.slice(0, 8);
     const payloadHash = sha256Hex(body || Buffer.alloc(0));
@@ -54,6 +56,7 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       host,
       'x-amz-content-sha256': payloadHash,
       'x-amz-date': amzDate,
+      ...(extraHeaders || {}),
     };
     const names = Object.keys(headers).sort();
     const canonicalHeaders = names.map((n) => `${n}:${headers[n]}\n`).join('');
@@ -142,6 +145,36 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       const nextToken = (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] || null;
       return { items, nextToken };
     },
+    /**
+     * Borra hasta 1000 claves por petición (DeleteObjects). Pensado para no
+     * acercarse a los límites de Cloudflare: 1 petición por cada 1000 objetos,
+     * con reintentos y backoff ante 429/500/503.
+     */
+    async removeMany(keys) {
+      if (!keys.length) return { deleted: 0, errors: 0 };
+      const body = Buffer.from(
+        '<?xml version="1.0" encoding="UTF-8"?><Delete><Quiet>true</Quiet>' +
+          keys.map((k) => `<Object><Key>${escapeXml(k)}</Key></Object>`).join('') +
+          '</Delete>',
+        'utf8'
+      );
+      const md5 = crypto.createHash('md5').update(body).digest('base64');
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { url, headers } = sign('POST', '', body, 'application/xml', { delete: '' }, false, null, { 'content-md5': md5 });
+        const res = await fetch(url, { method: 'POST', headers, body });
+        if (res.status === 429 || res.status >= 500) {
+          const wait = 400 * Math.pow(2, attempt) + Math.random() * 300;
+          await new Promise((r) => setTimeout(r, wait));
+          continue;
+        }
+        if (!res.ok) throw new Error('deleteMany ' + res.status + ': ' + (await res.text()).slice(0, 200));
+        const xml = await res.text();
+        const errors = [...xml.matchAll(/<Error>[\s\S]*?<\/Error>/g)].length;
+        return { deleted: keys.length - errors, errors };
+      }
+      throw new Error('deleteMany: demasiados reintentos (429/5xx)');
+    },
     /** Borra un objeto (DeleteObject no se cobra) */
     async remove(key) {
       const { url, headers } = sign('DELETE', key);
@@ -172,5 +205,6 @@ export function clientFromEnv(overrides = {}) {
 }
 
 export const sha256HexOf = sha256Hex;
+
 
 
