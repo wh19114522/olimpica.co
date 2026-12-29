@@ -39,11 +39,12 @@ const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.
 export function makeClient({ account, bucket, accessKey, secretKey }) {
   const host = `${account}.r2.cloudflarestorage.com`;
 
-  function sign(method, key, body, contentType, query) {
+  function sign(method, key, body, contentType, query, rootLevel, bucketOverride) {
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
     const dateStamp = amzDate.slice(0, 8);
     const payloadHash = sha256Hex(body || Buffer.alloc(0));
-    const segments = key ? [bucket, ...key.split('/')] : [bucket];
+    const bk = bucketOverride || bucket;
+    const segments = rootLevel ? [] : key ? [bk, ...key.split('/')] : [bk];
     const canonicalUri = '/' + segments.map(rfc3986).join('/');
     const canonicalQuery = Object.keys(query || {})
       .sort()
@@ -94,7 +95,39 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       const xml = await res.text();
       const keys = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
       const count = (xml.match(/<KeyCount>(\d+)<\/KeyCount>/) || [])[1] || String(keys.length);
-      return { keys, count: Number(count), isTruncated: /<IsTruncated>true<\/IsTruncated>/.test(xml) };
+      return { keys, count: Number(count), isTruncated: /<IsTruncated>true<\/IsTruncated>/.test(xml), nextToken: (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] || null };
+    },
+    /** Lista todos los buckets de la cuenta (requiere token a nivel de cuenta) */
+    async listBuckets() {
+      const { url, headers } = sign('GET', '', '', undefined, {}, true);
+      const res = await fetch(url, { headers });
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 160);
+        throw new Error('listBuckets ' + res.status + ': ' + detail);
+      }
+      const xml = await res.text();
+      return [...xml.matchAll(/<Name>([^<]+)<\/Name>/g)].map((m) => m[1]);
+    },
+    /** Recorre un bucket y devuelve {objects, bytes} (paginado, 1000 por página) */
+    async usage(bucketName, onPage) {
+      let token = null;
+      let objects = 0;
+      let bytes = 0;
+      do {
+        const query = { 'list-type': '2', 'max-keys': '1000' };
+        if (token) query['continuation-token'] = token;
+        const { url, headers } = sign('GET', '', '', undefined, query, false, bucketName);
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error('usage ' + res.status + ': ' + (await res.text()).slice(0, 160));
+        const xml = await res.text();
+        for (const m of xml.matchAll(/<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)) {
+          objects++;
+          bytes += Number(m[2]);
+        }
+        token = (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] || null;
+        if (onPage) onPage({ objects, bytes });
+      } while (token);
+      return { objects, bytes };
     },
     async put(key, body, contentType) {
       const type = contentType || TYPE_BY_EXT[key.split('.').pop().toLowerCase()] || 'application/octet-stream';
@@ -120,3 +153,4 @@ export function clientFromEnv(overrides = {}) {
 }
 
 export const sha256HexOf = sha256Hex;
+

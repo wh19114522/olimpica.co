@@ -15,7 +15,8 @@
     "media:sync": "node scripts/media-sync.mjs",
     "media:mirror": "node scripts/media-sync.mjs --mirror ./media",
     "media:upload": "node scripts/r2-upload.mjs",
-    "media:seed": "node scripts/r2-seed.mjs"
+    "media:seed": "node scripts/r2-seed.mjs",
+    "r2:usage": "node scripts/r2-usage.mjs"
   },
   "devDependencies": {
     "vite": "^5.4.11"
