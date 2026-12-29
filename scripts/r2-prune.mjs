@@ -145,11 +145,15 @@ async function main() {
     }
   }
 
-  const needCopy = toCopy.filter((c) => !presentCanonical.has(c.dest.slice(PREFIX.length).split('.')[0]));
+  const hashOfKey = (k) => k.slice(PREFIX.length).split('.')[0];
+  const byDest = new Map();
+  for (const c of toCopy) if (!byDest.has(c.dest)) byDest.set(c.dest, c);
+  const needCopy = [...byDest.values()].filter((c) => !presentCanonical.has(hashOfKey(c.dest)));
+  const finalObjects = presentCanonical.size + needCopy.length;
   console.log(`canónicas ya presentes: ${presentCanonical.size}`);
-  console.log(`variantes a renombrar : ${needCopy.length}`);
+  console.log(`imágenes a renombrar  : ${needCopy.length}  (una copia por imagen)`);
   console.log(`objetos a borrar      : ${toDelete.length}${unknown ? ` (de los cuales desconocidos: ${unknown})` : ''}`);
-  console.log(`quedarían             : ${presentCanonical.size + needCopy.length} objetos`);
+  console.log(`quedarían             : ${finalObjects} objetos`);
 
   if (!REKEY && presentCanonical.size === 0 && !ALLOW_EMPTY) {
     console.error('\nABORTADO: no hay ninguna clave canónica y no se pidió --rekey.');
