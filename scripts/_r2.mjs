@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Cliente mínimo S3 para Cloudflare R2 (firma AWS SigV4 con Node crypto).
  *
  * Particularidad de R2: las operaciones a nivel de bucket (ListObjectsV2,
@@ -128,12 +128,27 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
     },
 
-    /** Copia server-side (CopyObject): no baja ni sube bytes */
+    /** Copia server-side (CopyObject) con reintentos ante fallos de red */
     async copy(srcKey, destKey) {
       const source = '/' + bucket + '/' + srcKey.split('/').map(rfc3986).join('/');
-      const s = sign('PUT', destKey, '', undefined, {}, { extraHeaders: { 'x-amz-copy-source': source } });
-      const res = await fetch(s.url, { method: 'PUT', headers: s.headers });
-      if (!res.ok) throw new Error('copy ' + res.status + ': ' + (await res.text()).slice(0, 160));
+      let lastErr = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          const s = sign('PUT', destKey, '', undefined, {}, { extraHeaders: { 'x-amz-copy-source': source } });
+          const res = await fetch(s.url, { method: 'PUT', headers: s.headers });
+          if (res.ok) return;
+          if (res.status === 429 || res.status >= 500) {
+            lastErr = new Error('copy ' + res.status);
+          } else {
+            throw new Error('copy ' + res.status + ': ' + (await res.text()).slice(0, 160));
+          }
+        } catch (e) {
+          lastErr = e;
+          if (/^copy 4\d\d/.test(String(e.message)) && !/429/.test(String(e.message))) throw e;
+        }
+        await new Promise((r) => setTimeout(r, 300 * Math.pow(2, attempt) + Math.random() * 200));
+      }
+      throw lastErr || new Error('copy falló');
     },
 
     async remove(key) {
@@ -234,5 +249,6 @@ export function clientFromEnv(overrides = {}) {
 }
 
 export const sha256HexOf = sha256Hex;
+
 
 
