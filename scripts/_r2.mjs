@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Cliente mínimo S3 para Cloudflare R2 (firma AWS SigV4 con Node crypto).
  *
  * Particularidad de R2: las operaciones a nivel de bucket (ListObjectsV2,
@@ -90,14 +90,19 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
 
   /** fetch firmado con reintento automático si R2 espera otra forma de ruta */
   async function send(method, key, body, contentType, query, opts = {}) {
+    const init = (signed) => {
+      const out = { method, headers: signed.headers };
+      if (method !== 'GET' && method !== 'HEAD' && body !== undefined && body !== '') out.body = body;
+      return [signed.url, out];
+    };
     const first = sign(method, key, body, contentType, query, opts);
-    let res = await fetch(first.url, { method, headers: first.headers, body });
+    let res = await fetch(...init(first));
     if (res.status === 403) {
       const txt = await res.clone().text();
       if (/SignatureDoesNotMatch/i.test(txt)) {
         bucketSlash = !bucketSlash;
         const alt = sign(method, key, body, contentType, query, { ...opts, noSlash: !opts.noSlash });
-        res = await fetch(alt.url, { method, headers: alt.headers, body });
+        res = await fetch(...init(alt));
       }
     }
     return res;
@@ -121,6 +126,14 @@ export function makeClient({ account, bucket, accessKey, secretKey }) {
       const s = sign('PUT', key, body, type);
       const res = await fetch(s.url, { method: 'PUT', headers: s.headers, body });
       if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+    },
+
+    /** Copia server-side (CopyObject): no baja ni sube bytes */
+    async copy(srcKey, destKey) {
+      const source = '/' + bucket + '/' + srcKey.split('/').map(rfc3986).join('/');
+      const s = sign('PUT', destKey, '', undefined, {}, { extraHeaders: { 'x-amz-copy-source': source } });
+      const res = await fetch(s.url, { method: 'PUT', headers: s.headers });
+      if (!res.ok) throw new Error('copy ' + res.status + ': ' + (await res.text()).slice(0, 160));
     },
 
     async remove(key) {
@@ -221,3 +234,5 @@ export function clientFromEnv(overrides = {}) {
 }
 
 export const sha256HexOf = sha256Hex;
+
+

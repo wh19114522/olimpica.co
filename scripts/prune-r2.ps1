@@ -2,10 +2,10 @@
   [switch]$Force
 )
 
-# prune-r2.ps1 - borra las copias redundantes del bucket co-olimpica.
+# prune-r2.ps1 - deja UNA imagen por objeto canonico y borra las copias viejas.
 # Uso:  powershell -ExecutionPolicy Bypass -File .\scripts\prune-r2.ps1
 # Solo toca el bucket co-olimpica y el prefijo media/.
-# Texto en ASCII puro para que Windows PowerShell 5.1 no rompa la codificacion.
+# ASCII puro: Windows PowerShell 5.1 lo lee sin problemas.
 
 $ErrorActionPreference = 'Stop'
 $BUCKET = 'co-olimpica'
@@ -21,11 +21,9 @@ if (-not $env:R2_SECRET_ACCESS_KEY -or $env:R2_SECRET_ACCESS_KEY.Length -ne 64) 
     [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
   )
 }
-
 if ($env:R2_ACCESS_KEY_ID.Length -ne 32 -or $env:R2_SECRET_ACCESS_KEY.Length -ne 64) {
   throw 'Credenciales con longitud incorrecta: se esperan 32 y 64 caracteres.'
 }
-
 $env:R2_BUCKET = $BUCKET
 
 $shown = $env:R2_ACCESS_KEY_ID.Substring(0, 4) + '...' + $env:R2_ACCESS_KEY_ID.Substring(28)
@@ -39,27 +37,26 @@ node .\scripts\r2-seed.mjs --probe
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo validar el token (revisa permisos Object Read & Write sobre co-olimpica).' }
 
 Write-Host ''
-Write-Host '== 2/3 Pasada en seco (no borra nada) ==' -ForegroundColor Cyan
-node .\scripts\r2-prune.mjs --dry-run
+Write-Host '== 2/3 Pasada en seco: renombrar 1 copia por imagen y borrar el resto (no toca nada) ==' -ForegroundColor Cyan
+node .\scripts\r2-prune.mjs --rekey --dry-run
 if ($LASTEXITCODE -ne 0) { throw 'La pasada en seco fallo.' }
 
 if (-not $Force) {
   Write-Host ''
-  $answer = Read-Host 'Escribe DELETE para borrar las copias redundantes (otra cosa cancela)'
+  $answer = Read-Host 'Escribe DELETE para renombrar y borrar las copias redundantes (otra cosa cancela)'
   if ($answer -ne 'DELETE') {
-    Write-Host 'Cancelado. No se borro nada.' -ForegroundColor Yellow
+    Write-Host 'Cancelado. No se toco nada.' -ForegroundColor Yellow
     exit 0
   }
 }
 
 Write-Host ''
-Write-Host '== 3/3 Borrando copias redundantes ==' -ForegroundColor Cyan
-node .\scripts\r2-prune.mjs --yes --concurrency 2 --sleep 120
-if ($LASTEXITCODE -ne 0) { throw 'El borrado termino con error.' }
+Write-Host '== 3/3 Renombrando y borrando ==' -ForegroundColor Cyan
+node .\scripts\r2-prune.mjs --rekey --yes --concurrency 4 --sleep 100
+if ($LASTEXITCODE -ne 0) { throw 'La operacion termino con error.' }
 
 Write-Host ''
 Write-Host '== Resumen final del bucket ==' -ForegroundColor Cyan
 node .\scripts\r2-usage.mjs --bucket $BUCKET
-
 Write-Host ''
 Write-Host 'Listo.' -ForegroundColor Green
